@@ -1,6 +1,6 @@
 # DURUM — Teşvik Asistanı denetim çalışması
 
-Son güncelleme: 2026-10-13 (kapanış turu: tur42-43 veri, planlanan yatırım alanı, Groq yedek model, keşif kuyruğu işaretleme, DEPLOYMENT tablosu; 372 kayıt, etkin 249, belirsiz 3, çağrı 166; soru anlama katmanı varsayılan kapalı). Açık kalanlar "Açık (2026-10-13)" maddesinde. Oturuma bunu okuyarak başla.
+Son güncelleme: 2026-10-27 (yapay zekâyla taslak: Anthropic yalnız taslak kapsamında, resmî form bölümleri, .env otomatik yükleme; kapalı programlar düğmesi; form LLM ölçüm düzeneği). Önceki: 2026-10-13 (kapanış turu: tur42-43 veri, planlanan yatırım alanı, Groq yedek model, keşif kuyruğu işaretleme, DEPLOYMENT tablosu; 372 kayıt, etkin 249, belirsiz 3, çağrı 166; soru anlama katmanı varsayılan kapalı). Açık kalanlar "Açık (2026-10-13)" maddesinde. Oturuma bunu okuyarak başla.
 
 ## Yapılanlar
 - **Denetim 1** (6 aşama, tamamlandı): eşleştirme (ince_skor, uygunluk engelleri), RAG (akışlı yanıt `/api/sor/akis`,
@@ -659,6 +659,26 @@ Son güncelleme: 2026-10-13 (kapanış turu: tur42-43 veri, planlanan yatırım 
   etkin 249, belirsiz 3 (367, 365, tohum 2027), çağrı 166. Regresyon: eski 30 dayanak 0 / isabet 41/41, persona 45
   dayanak 0, kapsam 432/13/23, ürün 434/468 (değişen yanıtlar veri turlarından: KGF özetleri sıralamayı oynattı,
   "zaten yararlandığınız" davranışı). Test 1384 (atlanan 0), lint temiz. CI f9a9125'ten beri kırmızıydı: `tests/test_persona_2026_10_12.py` içindeki iki yol haritası testi yerel `data/tesvikler.db`'yi açıyordu (depoda yok); artık kayıtlarını `db_session` ile kuruyor, CI yeşil (dc2b5b6).
+- **Yapay zekâyla başvuru taslağı: Anthropic** (2026-10-27; Mert: "belge hazırlanmasını şimdilik anthropic api'a bağla,
+  200 dolar kredi geldi"). `app/llm_saglayici` üçüncü sağlayıcı `anthropic` (resmî `anthropic` SDK 2.3.0, Claude Messages
+  akışlı, `claude-opus-5-5`, effort medium, güvenlik reddinde `fallbacks="default"`); sağlayıcılara KAPSAM geldi
+  (`KAPSAMLAR`: ozel_sunucu danisman+taslak+nace, anthropic YALNIZ taslak) ve her çağıran `etkin_mi(s, amac)` ile
+  amacını söyler — danışman (`rag`, `main._dis_model_kullanilir`) ve NACE Anthropic'e hiç gitmez. Rıza kaydı sağlayıcıya
+  özel (`kullanim_kaydi` = "kabul:<kod>"; kendi sunucu kabulü Anthropic'i açmaz). Taslak üreticisi
+  (`basvuru_taslagi`): resmî form şablonu varsa (34/44 AGY100, 8 KOSGEB KG) formun kendi bölümleri; sihirbaz cevapları
+  bağlama girer; para alanları "14.500.000 TL" biçiminde ve bütçe toplamı + destek (kayıttaki oran, üst limit) KODDA
+  hesaplanır, modele "hesap yapma" kuralı (ilk canlı denemede model %60 ile kendi hesaplamıştı ve dayanak denetimi
+  taslağı doğru olarak attı). Panel/KVKK: Anthropic kartı ve bölüm 4 + `#yapay-zeka-taslak`. `.env` artık
+  `app/models.py`'de `load_dotenv(override=False)` ile yüklenir (önizleme/IDE başlatıcıları `--env-file` geçirmiyordu).
+  Testler: `tests/test_anthropic_taslak.py` 12, llm_saglayici self-test 29/29, basvuru_taslagi 14/14; conftest her
+  testten önce Anthropic/Groq/Sentry anahtarlarını siler. Canlı deneme (yapay profil, 1501):
+  `docs/olcum/2026-10-27-anthropic-taslak/` — 3.531 giriş + 6.961 çıkış token, 70 sn, 11 form bölümü, 1.590 kelime,
+  dayanak sorunu 0, 113 [DOLDURUN] (profil ince); maliyet ~0,15 USD/taslak. İkinci denemede geçici `ReadError`
+  (ağ), üçüncüsü geçti. Açık: KVKK m.9 Anthropic güvencesi DOLDURULACAK; anahtar yenileme; `max_retries=1`.
+- **Kapalı programlar düğmesi** (2026-10-19): "Uygun destekler"de "Kapalı programları da göster" onay kutusu;
+  `esles(kapali_dahil=True)` kapalıları açıkların ARKASINDA ve limit dışında döndürür, toplam tahmine girmez;
+  `/api/eslesme?kapali_dahil=true`; kartta "⏸ Kapalı" etiketi. Form doldurma LLM ölçüm düzeneği
+  `docs/olcum/2026-10-19-form-llm/form_llm_olc.py` (self-test 9/9; OpenAI uyumlu uç; RunPod erişimi yoktu).
 - **Açık (2026-10-13, kapanış sonrası)** — kodla kapatılamayanlar:
   - Kullanıcı/dış taraf: SMTP için Gmail uygulama şifresi (hatırlatma, parola sıfırlama ve zorunlu doğrulama buna
     bağlı); KVKK DOLDURULACAK alanları (unvan, adres, VERBİS, iletişim, Groq m.9 güvencesi, günlük saklama süresi) ve
@@ -690,3 +710,39 @@ Son güncelleme: 2026-10-13 (kapanış turu: tur42-43 veri, planlanan yatırım 
 - Test: `PYTHONIOENCODING=utf-8 python -m pytest -q` · Lint: `python -m flake8 app/ tests/ scripts/ --select=E9,F63,F7,F82,F401,F811`
 - Sunucu: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000` · Persona ölçümü: `docs/olcum/.../asama3_olcum.py`
 - Test hesabı: test@example.com (şifre `scripts/seed_test_hesabi.py` TEST_SIFRE), AI rızası kapalı bırakılır.
+
+## 2026-11-30 — CANLI
+https://tesvik.rekortiv.com yayında (Rekortiv sunucusu 104.248.37.160, `/opt/tesvik`, `docker-compose.rekortiv.yml`,
+konteyner `tesvik-web` 280 MB sınırlı; nginx: sportfolio `deploy/nginx/conf.d/zz-tesvik.conf`; ayrı sertifika, Rekortiv'in
+cron'u yeniliyor; yedek `/etc/cron.d/tesvik` 03:15). Canlı DB hesapsız başladı. Güncelleme: `deploy/canli/README.md`
+(Rekortiv kurulumunda compose dosyası `docker-compose.rekortiv.yml`; `kurulum.sh` KULLANILMAZ).
+`Dockerfile.prod`'da PYTHONPATH eksik (alembic `app` bulamıyor) — canlıda compose'dan veriliyor.
+
+## 2026-12-01 — POST /api/onizleme (yerelde, canlıya DAĞITILMADI)
+Kayıtsız önizleme `app/onizleme.py` (IP sınırı 20/dk, kayıt tutmaz). Testler `tests/test_onizleme_kayitsiz.py`; tüm paket 1408 geçti.
+Açık: şartlı program işareti yalnız "ŞARTLI/BELİRLENEMEDİ" metninden; belge isteyen niş programlar (ör. turizm belgeli) öne çıkabiliyor. Huni ölçümü yok.
+
+2026-12-01: /api/onizleme CANLI (önceki imaj tesvik-web:onceki, kod /opt/tesvik/kod.onceki, DB yedeği alındı).
+
+2026-12-01: /api/eslesme de app/onizleme.sirala ile sıralanıyor (kapalılar sonda); test_girisli_liste_onizlemeyle_ayni_sirada; paket 1409 geçti; CANLI (yedek + tesvik-web:onceki alındı).
+
+## 2026-12-12 — Yeni arayüz: tanışma + ortak tema (yerelde; COMMIT YOK, canlıya DAĞITILMADI)
+Tasarım panosu: https://claude.ai/artifact/J9toTBYh67WJfz4rK7sXB7 (4 pano; kaynak dili mobil `src/tema.ts`).
+- **Ortak tema** `app/static/css/tema.css`: renk/yazı değişkenleri, düğme/girdi/çip, giriş sayfası sınıfları, `body.panel`
+  altındaki panel ezmeleri, Başlangıç rehberi. Panelde satır içi `<style>`'dan SONRA yüklenir. CSP gereği dış yazı tipi yok.
+- **Giriş sayfası** `index.html` + `js/giris.js`: karşılama → 6 çoktan seçmeli soru (alan, il, şirket türü, çalışan aralığı,
+  ciro aralığı, hedefler) → kayıtsız sonuç (`POST /api/onizleme`) → kayıt/giriş. Yanıtlar `localStorage.tanisma_cevaplar`;
+  ilk oturumda profil yoksa `PUT /api/profil` ile aktarılır (202/doğrulamalı kayıtta ilk girişte). Tek seçimde dokunmak ilerletir.
+- **Aralık soruları**: sınırlar `app/kobi.py` ile aynı (10/50/250 kişi; 10 M/100 M/1 Mr TL). Sunucuya temsilî değer gider
+  (5/25/120/300 kişi; 0,5 M/5 M/50 M/500 M/1,5 Mr TL); profil formunda "kesin rakamı yazın" notu var.
+  `OnizlemeIstegi`'ne isteğe bağlı `calisan_sayisi`, `yillik_ciro` eklendi (eski istemciler etkilenmez; canlıdaki sürüm bu
+  alanları yok sayar).
+- **Panel** `dashboard.html` + `js/panel.js`: mor tema → yeşil belirteçler (betikle renk eşlemesi), emoji ikonlar kalktı,
+  yan menü SVG ikonlu, ana sayfada **Başlangıç rehberi** (profil → ilk kontrol listesi → ilk taslak; `/api/ozet` verisinden;
+  "Rehberi gizle" `localStorage.rehber_gizli`). Menü tıklaması `e.target` yerine bağlantının kendisini kullanıyor.
+  Dönüşüm öncesi kopyalar: `%TEMP%\dashboard_oncesi_2026_12_12.html`, `%TEMP%\panel_oncesi_2026_12_12.js`.
+- Testler: `tests/test_tanisma_arayuz.py` (6) + `test_onizleme_kayitsiz.py`'ye aralık testi. Paket 1410 + 6 geçti; flake8 temiz.
+  Tarayıcı (yerel): tanışma → sonuç (91 program) → kayıt → profil dolu (25 kişi, 50 M TL) → rehber 1/3 → liste açılınca 2/3;
+  375 px'te yatay taşma yok. Deneme hesabı silindi.
+- Açık: commit/push ve canlıya alma istenmedi. Canlıya alınırken statik dosyalar + `app/onizleme.py` birlikte gitmeli
+  (yeni giriş sayfası aralık alanlarını gönderir; eski sunucu yok sayar, bozulmaz).

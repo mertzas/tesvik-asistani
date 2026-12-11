@@ -11,8 +11,8 @@
         // de) burada ikisini de kontrol ediyoruz.
         let authToken = localStorage.getItem("auth_token") || localStorage.getItem("token");
         let currentOrg = null;
-        // Yanıt servisi (/api/yapay-zeka): varsayılan yerel danışman; kendi sunucumuzda model etkinse adı.
-        // Üçüncü taraf yapay zekâ servisi hiçbir durumda kullanılmaz (app/llm_saglayici.py).
+        // Yanıt servisi (/api/yapay-zeka): varsayılan yerel danışman; kendi sunucumuzda model ya da (yalnız başvuru
+        // taslağı için, kuruluş açarsa) Anthropic etkinse adı ve kapsamı (app/llm_saglayici.py).
         let yapayZeka = null;
 
         // Auth check
@@ -80,19 +80,19 @@
         function setupMenuListeners() {
             document.querySelectorAll(".menu-link").forEach(link => {
                 link.addEventListener("click", (e) => {
-                    if (e.target.id === "logout-btn") {
+                    if (link.id === "logout-btn") {
                         e.preventDefault();
                         logout();
                         return;
                     }
 
                     e.preventDefault();
-                    const section = e.target.dataset.section;
+                    const section = link.dataset.section;
                     showSection(section);
 
                     // Update active menu item
                     document.querySelectorAll(".menu-link").forEach(l => l.classList.remove("active"));
-                    e.target.classList.add("active");
+                    link.classList.add("active");
                 });
             });
         }
@@ -143,7 +143,7 @@
                     ["Döviz cinsinden satış", Object.entries(o.doviz_toplamlari || {}).map(([k, t]) => `${trSayi(t, 2)} ${k}`).join(", ") || "yok"],
                 ];
                 document.getElementById("ikas-ozet").innerHTML = kutular.map(([b, v]) =>
-                    `<div class="stat-card"><h3>${escapeHtml(b)}</h3><div style="font-size:18px; font-weight:bold; color:#333;">${escapeHtml(v)}</div></div>`).join("");
+                    `<div class="stat-card"><h3>${escapeHtml(b)}</h3><div style="font-size:18px; font-weight:bold; color:#15211D;">${escapeHtml(v)}</div></div>`).join("");
                 document.getElementById("ikas-notlar").innerHTML = (o.notlar || []).map(n => `<li>${escapeHtml(n)}</li>`).join("");
                 document.getElementById("ikas-yenile").disabled = d.baglanti_durumu !== "bagli";
             } catch (e) { /* kart isteğe bağlı */ }
@@ -219,10 +219,20 @@
                 kutu.hidden = true;
                 return;
             }
-            aciklama.innerHTML = `Varsayılan olarak kapalıdır. Açarsanız sorunuz ve işletme profiliniz
-                ${escapeHtml(disServisAdi())} ile işlenir; model bizim işlettiğimiz sunucuda çalışır, verileriniz üçüncü taraf
-                bir yapay zekâ servisine gitmez. Yanıt, kayıtlarda olmayan bir bilgi içermediği denetlendikten sonra gösterilir.
-                Kapalıyken yanıtlar yerel danışmandan gelir.` + kvkk;
+            if (yapayZeka.ucuncu_taraf) {
+                aciklama.innerHTML = `Varsayılan olarak kapalıdır. Açarsanız <strong>yalnız</strong> Başvurularım'daki
+                    "Yapay zekâyla yaz" düğmesiyle başvuru taslağı üretirken program bilgisi, işletme profiliniz (sektör,
+                    bölge, çalışan sayısı, ciro, NACE) ve sihirbaz cevaplarınız ${escapeHtml(yapayZeka.kurum)} şirketine
+                    (${escapeHtml(yapayZeka.ulke)}) gönderilir. Danışmana sorduğunuz sorular, profiliniz ve İKAS verileriniz
+                    başka hiçbir işlemde dışarı çıkmaz; danışman yanıtları sunucumuzda, kayıtlardan üretilir. Anthropic,
+                    API ile gönderilen veriyi model eğitiminde kullanmaz. Taslak, kayıtlarda olmayan bir rakam içermediği
+                    denetlendikten sonra gösterilir. Kapalıyken taslak yapay zekâsız şablonla hazırlanır.` + kvkk;
+            } else {
+                aciklama.innerHTML = `Varsayılan olarak kapalıdır. Açarsanız sorunuz ve işletme profiliniz
+                    ${escapeHtml(disServisAdi())} ile işlenir; model bizim işlettiğimiz sunucuda çalışır, verileriniz üçüncü taraf
+                    bir yapay zekâ servisine gitmez. Yanıt, kayıtlarda olmayan bir bilgi içermediği denetlendikten sonra gösterilir.
+                    Kapalıyken yanıtlar yerel danışmandan gelir.` + kvkk;
+            }
             kutu.hidden = false;
             cb.checked = !!yapayZeka.riza_gecerli;
             document.getElementById("ayar-riza-metin").textContent = cb.checked ? "Açık" : "Kapalı";
@@ -361,7 +371,7 @@
                         <div class="kurum">${new Date(q.created_at).toLocaleString("tr-TR")}</div>
                         <div class="baslik">${escapeHtml(q.question)}</div>
                         <div class="ozet">${(q.results || []).slice(0, 3).map(r => `• ${escapeHtml(r.kurum)} — ${escapeHtml(r.baslik)}`).join("<br>") || "Eşleşen kayıt yok"}</div>
-                        <button type="button" class="kucuk-btn" data-tikla="tekrarSor" data-arg="${escapeHtml(q.question)}">🔁 Tekrar sor</button>
+                        <button type="button" class="kucuk-btn" data-tikla="tekrarSor" data-arg="${escapeHtml(q.question)}">Tekrar sor</button>
                     </div>`).join("");
             } catch (e) {
                 div.innerHTML = `<div class="error">Hata: ${escapeHtml(e.message)}</div>`;
@@ -422,7 +432,7 @@
 
                 resultsDiv.innerHTML = `
                     <div class="ai-cevap">
-                        <div class="ai-baslik"><span>🤖 Danışman yanıtı</span><span class="ai-durum" id="ai-durum">hazırlanıyor…</span></div>
+                        <div class="ai-baslik"><span>Danışman yanıtı</span><span class="ai-durum" id="ai-durum">hazırlanıyor…</span></div>
                         <div class="ai-metin" id="ai-metin"><div class="loading"><div class="spinner"></div></div></div>
                     </div>
                     <div id="kayit-listesi"></div>`;
@@ -476,11 +486,11 @@
                     <div class="baslik">${escapeHtml(r.baslik)}</div>
                     ${r.ozet ? `<div class="ozet">${escapeHtml(r.ozet)}</div>` : ""}
                     <div class="meta">
-                        <span>👥 ${escapeHtml(r.hedef_kitle || "Genel")}</span>
-                        ${r.baslama_tarihi ? `<span>📅 Başlangıç: ${new Date(r.baslama_tarihi).toLocaleDateString('tr-TR')}</span>` : ""}
+                        <span>${escapeHtml(r.hedef_kitle || "Genel")}</span>
+                        ${r.baslama_tarihi ? `<span>Başlangıç: ${new Date(r.baslama_tarihi).toLocaleDateString('tr-TR')}</span>` : ""}
                         ${r.bitis_tarihi ? `<span>⏰ Bitiş: ${new Date(r.bitis_tarihi).toLocaleDateString('tr-TR')}</span>` : ""}
                     </div>
-                    ${r.id != null ? `<button type="button" class="ikincil-btn" data-tikla="kontrolListesiAc" data-arg="${escapeHtml(String(r.id))}" style="margin-top:10px; padding:6px 12px; font-size:12px;">☑ Kontrol listesi</button>` : ""}
+                    ${r.id != null ? `<button type="button" class="ikincil-btn" data-tikla="kontrolListesiAc" data-arg="${escapeHtml(String(r.id))}" style="margin-top:10px; padding:6px 12px; font-size:12px;">Kontrol listesi</button>` : ""}
                 </div>
             `).join("");
         }
@@ -493,7 +503,7 @@
             if (!kart) return;
             const etiket = document.createElement("div");
             etiket.className = "kurum";
-            etiket.style.color = "#8a5a00";
+            etiket.style.color = "#8A5200";
             etiket.textContent = "Yanıtta öne çıkan program";
             kart.prepend(etiket);
             hedef.prepend(kart);
@@ -617,7 +627,7 @@
                         <div class="stat-card">
                             <h3>Son 30 Gün Sorgu Sayısı</h3>
                             <div class="value">${stats.queries_this_month}</div>
-                            ${stats.queries_limit ? `<p style="color: #999; margin-top: 10px;">Limit: ${stats.queries_limit}</p>` : "<p style='color: #999; margin-top: 10px;'>Sınırsız</p>"}
+                            ${stats.queries_limit ? `<p style="color: #4F5D58; margin-top: 10px;">Limit: ${stats.queries_limit}</p>` : "<p style='color: #4F5D58; margin-top: 10px;'>Sınırsız</p>"}
                         </div>
                         <div class="stat-card">
                             <h3>İşlem (soru + taslak, 30 gün)</h3>
@@ -643,7 +653,7 @@
             pricingDiv.innerHTML = `
                 <div class="plan ${currentOrg?.plan === "free" ? "active" : ""}">
                     <h3>Free</h3>
-                    <div class="price">₺0<span style="font-size: 14px; color: #999;">/ay</span></div>
+                    <div class="price">₺0<span style="font-size: 14px; color: #4F5D58;">/ay</span></div>
                     <ul>
                         <li>✓ 5 sorgu/ay</li>
                         <li>✓ Temel kurumlar</li>
@@ -658,7 +668,7 @@
 
                 <div class="plan ${currentOrg?.plan === "pro" ? "active" : ""}">
                     <h3>Pro</h3>
-                    <div class="price">₺299<span style="font-size: 14px; color: #999;">/ay</span></div>
+                    <div class="price">₺299<span style="font-size: 14px; color: #4F5D58;">/ay</span></div>
                     <ul>
                         <li>✓ Kişiselleştirilmiş teşvik eşleştirme</li>
                         <li>✓ Stok/reklam bütçe önerisi</li>
@@ -673,7 +683,7 @@
 
                 <div class="plan ${currentOrg?.plan === "business" ? "active" : ""}">
                     <h3>Business</h3>
-                    <div class="price">₺999<span style="font-size: 14px; color: #999;">/ay</span></div>
+                    <div class="price">₺999<span style="font-size: 14px; color: #4F5D58;">/ay</span></div>
                     <ul>
                         <li>✓ Pro'daki her şey</li>
                         <li>✓ 10 takım üyesine kadar</li>
@@ -819,12 +829,12 @@
                      <tr><th>Kaynak</th><th>Son guncelleme</th><th>Hacim</th><th>Not</th></tr>
                      ${satirlar}
                    </table>
-                   <p style="margin:12px 0 0;color:#6b7380">
+                   <p style="margin:12px 0 0;color:#4F5D58">
                      Bu tarihler, onerilerin dayandigi verilerin ne zaman cekildigini
                      gosterir. Eski bir kaynak sonuclari tamamen gecersiz kilmaz ama
                      karar verirken bunu hesaba katin.
                    </p>`
-                : `<p style="margin:0;color:#a32020">Veri durumu su an okunamiyor.</p>`;
+                : `<p style="margin:0;color:#B3261E">Veri durumu su an okunamiyor.</p>`;
 
             rozet.onclick = () => {
                 detay.style.display = detay.style.display === "block" ? "none" : "block";
@@ -1096,6 +1106,55 @@
                 + (arg !== undefined ? ` data-arg="${escapeHtml(String(arg))}"` : "") + `>${escapeHtml(metin)}</button>`;
         }
 
+        // Başlangıç rehberi (2026-12-12): tanışmanın paneldeki devamı. Üç adım /api/ozet verisinden okunur (profil var mı,
+        // takip edilen program var mı, taslak yazıldı mı); hepsi bitince ya da kullanıcı gizleyince görünmez.
+        const REHBER_ANAHTARI = "rehber_gizli";
+        function rehberAdimlari(d) {
+            const ilk = d.basvurular[0], oneri = d.one_cikanlar[0];
+            return [
+                { tamam: !!d.profil.var, baslik: "İşletmenizi tanıtın",
+                  metin: "Alan, il, şirket türü ve hedefleriniz; uygun destekler buna göre sıralanır.",
+                  bitti: "Profiliniz kayıtlı; uygun destekler buna göre sıralandı.",
+                  dugme: "Profili doldur", eylem: "profil" },
+                { tamam: d.basvurular.length > 0, baslik: "İlk programınızı seçin, şartları işaretleyin",
+                  metin: "Her şart için Evet, Hayır ya da Emin değilim deyin. Başvurabilir misiniz, hemen görürsünüz.",
+                  bitti: "Bir programın kontrol listesini açtınız.",
+                  dugme: oneri ? "Önerilen programı aç" : "Uygun desteklere bak", eylem: oneri ? "liste" : "destekler", arg: oneri ? oneri.id : undefined },
+                { tamam: d.basvurular.some(b => b.taslak_var), baslik: "Başvuru taslağınızı hazırlayın",
+                  metin: "Sihirbaz sorularını yanıtlayın; taslak ve belge listesi tek Word dosyasında.",
+                  bitti: "İlk taslağınız hazır.",
+                  dugme: "Taslağa geç", eylem: ilk ? "liste" : "basvurular", arg: ilk ? ilk.tesvik_id : undefined },
+            ];
+        }
+        function rehberHtml(d) {
+            let gizli = false;
+            try { gizli = localStorage.getItem(REHBER_ANAHTARI) === "1"; } catch (e) { /* özel pencere */ }
+            const adimlar = rehberAdimlari(d);
+            const biten = adimlar.filter(a => a.tamam).length;
+            if (gizli || biten === adimlar.length) return "";
+            const siradaki = adimlar.findIndex(a => !a.tamam);
+            const kartlar = adimlar.map((a, i) => {
+                if (a.tamam) {
+                    return `<div class="rehber-adim tamam"><div class="durum"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 9.5l-5 5-2.5-2.5"/></svg>Tamamlandı</div>`
+                        + `<h3>${escapeHtml(a.baslik)}</h3><p>${escapeHtml(a.bitti)}</p></div>`;
+                }
+                const su = i === siradaki;
+                return `<div class="rehber-adim${su ? " siradaki" : ""}"><div class="durum"><span class="no">${i + 1}</span>${su ? "Sıradaki adım" : "Sonra"}</div>`
+                    + `<h3>${escapeHtml(a.baslik)}</h3><p>${escapeHtml(a.metin)}</p>`
+                    + (su ? `<button type="button" data-tikla="ozetEylem" data-eylem="${escapeHtml(a.eylem)}"`
+                        + (a.arg !== undefined ? ` data-arg="${escapeHtml(String(a.arg))}"` : "") + `>${escapeHtml(a.dugme)}</button>` : "")
+                    + `</div>`;
+            }).join("");
+            return `<section class="rehber" aria-label="Başlangıç rehberi"><div class="rehber-ust"><div><h2>Başlangıç rehberi</h2>`
+                + `<p>Üç adımda ilk başvurunuza hazır olun. ${biten} / ${adimlar.length} tamam.</p></div>`
+                + `<button type="button" class="rehber-gizle" data-tikla="rehberGizle">Rehberi gizle</button></div>`
+                + `<div class="rehber-adimlar">${kartlar}</div></section>`;
+        }
+        function rehberGizle() {
+            try { localStorage.setItem(REHBER_ANAHTARI, "1"); } catch (e) { /* özel pencere */ }
+            ozetYukle();
+        }
+
         function ozetHtml(d) {
             const a = d.sonraki_adim;
             const adim = `<div class="ozet-adim"><div><div class="etiket">Sıradaki adım</div><div class="metin">${escapeHtml(a.metin)}</div></div>`
@@ -1105,16 +1164,16 @@
             const p = d.profil;
             const eksikler = p.eksikler.slice(0, 3).map(e => `<li><strong>${escapeHtml(e.etiket)}:</strong> ${escapeHtml(e.neden)}</li>`).join("");
             const profilKart = `<div class="ozet-kart"><h3>İşletme profili</h3>`
-                + (p.var ? `<div style="font-size:13px; color:#555;">%${p.tamamlanma} tamamlandı</div><div class="tamamlanma"><span style="width:${p.tamamlanma}%"></span></div>`
+                + (p.var ? `<div style="font-size:13px; color:#4F5D58;">%${p.tamamlanma} tamamlandı</div><div class="tamamlanma"><span style="width:${p.tamamlanma}%"></span></div>`
                          : `<p class="bos">Profil henüz yok. Altı temel bilgiyle uygun destekleri hemen listeleriz.</p>`)
                 + (eksikler ? `<ul class="eksikler">${eksikler}</ul>` : `<p class="bos">Temel bilgiler tamam.</p>`)
-                + p.uyarilar.map(u => `<p class="bos" style="color:#9a5b00;">⚠ ${escapeHtml(u)}</p>`).join("")
+                + p.uyarilar.map(u => `<p class="bos" style="color:#8A5200;">⚠ ${escapeHtml(u)}</p>`).join("")
                 + `<div style="margin-top:12px;">${ozetDugme(p.var ? "Profili düzenle" : "Profili doldur", "profil")}</div></div>`;
 
             const yaklasan = d.yaklasan_son_basvurular.length
                 ? d.yaklasan_son_basvurular.map(c => `<div class="ozet-satir"><div><div class="ad">${escapeHtml(c.baslik)}</div>`
                     + `<div class="alt">${escapeHtml(c.kurum)} · ${escapeHtml(c.ad)}</div>`
-                    + `<span class="cagri-cip${c.durum === "acik" ? " acik" : ""}">📅 ${escapeHtml(cagriOzeti(c))}</span></div>`
+                    + `<span class="cagri-cip${c.durum === "acik" ? " acik" : ""}">${escapeHtml(cagriOzeti(c))}</span></div>`
                     + ozetDugme("Liste", "liste", c.tesvik_id) + `</div>`).join("")
                 : `<p class="bos">Size uyan programlarda önümüzdeki 60 günde doğrulanmış bir son başvuru tarihi yok.</p>`;
             const yaklasanKart = `<div class="ozet-kart"><h3>Yaklaşan son başvurular</h3>${yaklasan}</div>`;
@@ -1122,7 +1181,7 @@
             const oneCikan = d.one_cikanlar.length
                 ? d.one_cikanlar.map(e => `<div class="ozet-satir"><div><div class="ad">${escapeHtml(e.baslik)}</div>`
                     + `<div class="alt">${escapeHtml(e.kurum)} · Uygunluk %${Math.round(e.skor * 100)}</div>`
-                    + (e.cagri ? `<span class="cagri-cip${e.cagri.durum === "acik" ? " acik" : ""}">📅 ${escapeHtml(cagriOzeti(e.cagri))}</span>` : "")
+                    + (e.cagri ? `<span class="cagri-cip${e.cagri.durum === "acik" ? " acik" : ""}">${escapeHtml(cagriOzeti(e.cagri))}</span>` : "")
                     + `</div>${ozetDugme("Liste", "liste", e.id)}</div>`).join("")
                   + `<div style="margin-top:12px;">${ozetDugme(`Tümünü gör (${d.eslesme_sayisi})`, "destekler", undefined, "birincil-btn")}</div>`
                 : `<p class="bos">${p.var ? "Profilinize uyan açık program bulunamadı." : "Profil doldurulunca burada listelenir."}</p>`;
@@ -1144,7 +1203,7 @@
             const h = d.hazirlik || {};
             const eh = h.eihracat;
             const eihracatKart = eh
-                ? `<div class="ozet-kart"><h3>E-ihracat geri ödemesi</h3><div style="font-size:24px; font-weight:bold; color:#1d7a4f;">${tl(eh.simdi_tl + eh.teyitle_tl)}</div>`
+                ? `<div class="ozet-kart"><h3>E-ihracat geri ödemesi</h3><div style="font-size:24px; font-weight:bold; color:#1E6B3A;">${tl(eh.simdi_tl + eh.teyitle_tl)}</div>`
                   + `<p class="bos">Ön onay alırsanız 12 ayda tahmini${eh.hazirlikla_tl > 0 ? `; hazırlık adımlarıyla ${tl(eh.hazirlikla_tl)} daha` : ""}.`
                   + (eh.aylik_bekleme_tl > 0 ? ` Her ay bekleme ≈ ${tl(eh.aylik_bekleme_tl)}.` : "") + `</p>${ozetDugme("Hesabı aç", "eihracat")}</div>`
                 : h.eihracat_ilgili
@@ -1158,7 +1217,7 @@
 
             const onizleme = d.onizleme && d.eslesme_sayisi > 3
                 ? `<div class="onizleme-notu ozet-tam">FREE planda ilk 3 destek ayrıntılı görünür; ${d.eslesme_sayisi} eşleşmenin tamamı için ${ozetDugme("planlara bakın", "pricing")}</div>` : "";
-            return adim + `<div class="ozet-grid">${oneCikanKart}${yaklasanKart}${eihracatKart}${hazirlikKart}${basvuruKart}${profilKart}${ikas}${onizleme}</div>`;
+            return rehberHtml(d) + adim + `<div class="ozet-grid">${oneCikanKart}${yaklasanKart}${eihracatKart}${hazirlikKart}${basvuruKart}${profilKart}${ikas}${onizleme}</div>`;
         }
 
         // ---- Hazırlık yol haritası ve e-ihracat hesaplayıcı (GET/PUT /api/hazirlik, app/hazirlik.py) ----
@@ -1193,14 +1252,14 @@
             const liste = a.acar || a.gerekli || [];
             const sayi = a.kod === "sirket" ? `${a.program_sayisi} program daha açılır` : `${a.program_sayisi} programda gerekli`;
             const programlar = `<details><summary>Programları göster</summary><ul>${liste.slice(0, 12).map(p =>
-                `<li>${escapeHtml(p.baslik)} <span style="color:#888;">(${escapeHtml(p.kurum)})</span></li>`).join("")}`
+                `<li>${escapeHtml(p.baslik)} <span style="color:#4F5D58;">(${escapeHtml(p.kurum)})</span></li>`).join("")}`
                 + (liste.length > 12 ? `<li>… ve ${liste.length - 12} program daha</li>` : "") + `</ul></details>`;
             const eylem = a.kod === "sirket"
                 ? `<button type="button" class="ikincil-btn" data-tikla="bolumeGit" data-arg="profil">Şirket türünü güncelle</button>`
                 : `<label class="tamamla"><input type="checkbox" data-degisim="hazirlikIsaretle" data-arg="${escapeHtml(a.kod)}"${a.tamam ? " checked" : ""}> Tamamladım</label>`;
             return `<div class="hz-adim${a.tamam ? " tamam" : ""}"><div class="govde"><div class="ad">${a.tamam ? "✓ " : ""}${escapeHtml(a.baslik)} <span class="hz-sayi">${sayi}</span></div>`
                 + `<div class="alt">${escapeHtml(a.nasil)}</div>`
-                + (a.uyari ? `<div class="alt" style="color:#8a5a00; font-weight:600;">⚠ ${escapeHtml(a.uyari)}</div>` : "")
+                + (a.uyari ? `<div class="alt" style="color:#8A5200; font-weight:600;">⚠ ${escapeHtml(a.uyari)}</div>` : "")
                 + `${programlar}</div>${eylem}</div>`;
         }
 
@@ -1282,18 +1341,18 @@
         }
 
         function eihracatSonucHtml(s) {
-            const satirlar = s.kalemler.map(k => `<tr><td>${escapeHtml(k.etiket)} <span style="color:#999;">(m.${k.madde})</span>`
+            const satirlar = s.kalemler.map(k => `<tr><td>${escapeHtml(k.etiket)} <span style="color:#4F5D58;">(m.${k.madde})</span>`
                 + `<div class="rozet-dar"><span class="durum-rozet ${k.durum}">${DURUM_ETIKETI[k.durum]}</span></div>`
-                + (k.engeller.length ? `<div style="color:#8a5a00; margin-top:3px;">${k.engeller.map(escapeHtml).join("<br>")}</div>` : "")
-                + (k.notlar.length ? `<div style="color:#888; margin-top:3px;">${k.notlar.map(escapeHtml).join("<br>")}</div>` : "")
+                + (k.engeller.length ? `<div style="color:#8A5200; margin-top:3px;">${k.engeller.map(escapeHtml).join("<br>")}</div>` : "")
+                + (k.notlar.length ? `<div style="color:#4F5D58; margin-top:3px;">${k.notlar.map(escapeHtml).join("<br>")}</div>` : "")
                 + `</td><td class="sayi gizle-dar">${tl(k.yillik_gider_tl)}</td><td class="sayi gizle-dar">%${Math.round(k.oran * 100)}</td>`
                 + `<td class="sayi">${tl(k.tahmini_destek_tl)}</td><td class="gizle-dar"><span class="durum-rozet ${k.durum}">${DURUM_ETIKETI[k.durum]}</span></td></tr>`).join("");
             // "Şimdi" kutusu her zaman; diğerleri yalnız tutar varsa (sıfır kutu dar ekranda yer kaplıyordu).
             return `<div class="eh-toplam">`
                 + `<div><div class="deger">${tl(s.simdi_tl)}</div><div class="etiket">Ön onayla 12 ayda alınabilir</div></div>`
-                + (s.hazirlikla_tl > 0 ? `<div><div class="deger" style="color:#8a5a00;">${tl(s.hazirlikla_tl)}</div><div class="etiket">Hazırlık adımlarından sonra</div></div>` : "")
-                + (s.teyitle_tl > 0 ? `<div><div class="deger" style="color:#4b55c4;">${tl(s.teyitle_tl)}</div><div class="etiket">Bilgiler teyit edilince</div></div>` : "") + `</div>`
-                + (s.aylik_bekleme_tl > 0 ? `<p style="font-size:14px; color:#333;">Ön onay başvurusu her ay geciktiğinde yaklaşık <strong>${tl(s.aylik_bekleme_tl)}</strong> destek kaybedilir (ön onaydan önceki harcama desteklenmez).</p>` : "")
+                + (s.hazirlikla_tl > 0 ? `<div><div class="deger" style="color:#8A5200;">${tl(s.hazirlikla_tl)}</div><div class="etiket">Hazırlık adımlarından sonra</div></div>` : "")
+                + (s.teyitle_tl > 0 ? `<div><div class="deger" style="color:#0A4638;">${tl(s.teyitle_tl)}</div><div class="etiket">Bilgiler teyit edilince</div></div>` : "") + `</div>`
+                + (s.aylik_bekleme_tl > 0 ? `<p style="font-size:14px; color:#15211D;">Ön onay başvurusu her ay geciktiğinde yaklaşık <strong>${tl(s.aylik_bekleme_tl)}</strong> destek kaybedilir (ön onaydan önceki harcama desteklenmez).</p>` : "")
                 + `<table class="eh-tablo"><thead><tr><th>Kalem</th><th class="sayi gizle-dar">Gider</th><th class="sayi gizle-dar">Oran</th><th class="sayi">Tahmini destek</th><th class="gizle-dar">Durum</th></tr></thead><tbody>${satirlar}</tbody></table>`
                 + `<ul class="eh-notlar">${s.notlar.map(n => `<li>${escapeHtml(n)}</li>`).join("")}<li>Kaynak: <a href="${guvenliUrl(s.kaynak)}" target="_blank" rel="noopener">5986 sayılı Karar</a>, E-İhracat Genelgesi 13.04.2026, 2026 üst limit tablosu.</li></ul>`;
         }
@@ -1733,7 +1792,8 @@
             ozetDiv.innerHTML = "";
 
             try {
-                const res = await fetch(`${API_BASE}/eslesme`, {
+                const kapaliDahil = document.getElementById("kapali-goster")?.checked ? "?kapali_dahil=true" : "";
+                const res = await fetch(`${API_BASE}/eslesme${kapaliDahil}`, {
                     headers: { "Authorization": `Bearer ${authToken}` }
                 });
 
@@ -1787,11 +1847,11 @@
                 for (const [kategori, destekler] of Object.entries(kategoriGrouplar)) {
                     if (destekler.length >= 3) {
                         kiyaslamaTablosuHtml += `
-                        <div style="margin-top:30px; padding:20px; background:#f8f9fa; border-radius:8px; border-left:4px solid #667eea;">
-                            <h3 style="margin:0 0 15px 0; color:#333;">🔄 ${kategori.charAt(0).toUpperCase() + kategori.slice(1)} Destekleri - Karşılaştırma</h3>
+                        <div style="margin-top:30px; padding:20px; background:#F3F6F4; border-radius:8px; border-left:4px solid #0F5C4A;">
+                            <h3 style="margin:0 0 15px 0; color:#15211D;">${kategori.charAt(0).toUpperCase() + kategori.slice(1)} Destekleri - Karşılaştırma</h3>
                             <table style="width:100%; border-collapse:collapse; font-size:13px;">
                                 <thead>
-                                    <tr style="background:#667eea; color:white;">
+                                    <tr style="background:#0F5C4A; color:white;">
                                         <th style="padding:10px; text-align:left;">Destek</th>
                                         <th style="padding:10px; text-align:left;">Kurum</th>
                                         <th style="padding:10px; text-align:center;">Tutar Aralığı</th>
@@ -1801,11 +1861,11 @@
                                 </thead>
                                 <tbody>
                                     ${destekler.map((t, i) => `
-                                    <tr style="border-bottom:1px solid #ddd; background:${i % 2 === 0 ? 'white' : '#fafafa'};">
+                                    <tr style="border-bottom:1px solid #D9E1DD; background:${i % 2 === 0 ? 'white' : '#F3F6F4'};">
                                         <td style="padding:10px;"><strong>${escapeHtml(t.baslik)}</strong></td>
                                         <td style="padding:10px;">${escapeHtml(t.kurum)}</td>
                                         <td style="padding:10px; text-align:center; font-size:12px;">${t.tutari_min && t.tutari_max ? `₺${(t.tutari_min/1000).toFixed(0)}K - ₺${(t.tutari_max/1000).toFixed(0)}K` : escapeHtml(t.tesvil_tutari || '-')}</td>
-                                        <td style="padding:10px; text-align:center; font-size:12px; color:#666;">${t.basvuru_suresi ? escapeHtml(t.basvuru_suresi.split(' ')[0]) : '-'}</td>
+                                        <td style="padding:10px; text-align:center; font-size:12px; color:#4F5D58;">${t.basvuru_suresi ? escapeHtml(t.basvuru_suresi.split(' ')[0]) : '-'}</td>
                                         <td style="padding:10px; font-size:12px;">${escapeHtml(t.basvuru_yeri || '-')}</td>
                                     </tr>
                                     `).join('')}
@@ -1822,17 +1882,19 @@
                         <div class="kurum">${escapeHtml(t.kurum)} · Skor: ${(t.skor * 100).toFixed(0)}%</div>
                         <div class="baslik">${escapeHtml(t.baslik)}</div>
                         ${t.aktif_mi === true
-                            ? `<div style="display:inline-block; margin:4px 0 8px; padding:3px 10px; border-radius:100px; background:#e4efe9; color:#0f4438; font-size:12px; font-weight:bold;">✓ Aktif olduğu doğrulandı</div>`
-                            : `<div style="display:inline-block; margin:4px 0 8px; padding:3px 10px; border-radius:100px; background:#fdf3e2; color:#7a4b22; font-size:12px; font-weight:bold;" title="Bu programın hala başvuruya açık olduğu tarafımızca doğrulanmadı.">⚠ Aktifliği doğrulanmadı — kurumdan teyit edin</div>`}
-                        ${t.cagri ? `<div class="cagri-cip${t.cagri.durum === "acik" ? " acik" : ""}">📅 ${escapeHtml(cagriOzeti(t.cagri))}</div>` : ""}
+                            ? `<div style="display:inline-block; margin:4px 0 8px; padding:3px 10px; border-radius:100px; background:#E3F1EC; color:#0A4638; font-size:12px; font-weight:bold;">✓ Aktif olduğu doğrulandı</div>`
+                            : t.aktif_mi === false
+                            ? `<div style="display:inline-block; margin:4px 0 8px; padding:3px 10px; border-radius:100px; background:#EAF0ED; color:#4F5D58; font-size:12px; font-weight:bold;" title="Bu program şu an başvuru almıyor; ileride yeniden açılabilir.">Kapalı — şu an başvuru alınmıyor</div>`
+                            : `<div style="display:inline-block; margin:4px 0 8px; padding:3px 10px; border-radius:100px; background:#FFF3DC; color:#8A5200; font-size:12px; font-weight:bold;" title="Bu programın hala başvuruya açık olduğu tarafımızca doğrulanmadı.">⚠ Aktifliği doğrulanmadı — kurumdan teyit edin</div>`}
+                        ${t.cagri ? `<div class="cagri-cip${t.cagri.durum === "acik" ? " acik" : ""}">${escapeHtml(cagriOzeti(t.cagri))}</div>` : ""}
                         ${t.ozet ? `<div class="ozet">${escapeHtml(t.ozet)}</div>` : ""}
-                        ${t.tesvil_tutari ? `<div class="meta"><span>💰 ${escapeHtml(t.tesvil_tutari)}</span></div>` : ""}
-                        ${t.tutari_tahmini_profil ? `<div class="meta"><span>🎯 Tahmini: ₺${t.tutari_tahmini_profil.toLocaleString('tr-TR', {maximumFractionDigits:0})}</span></div>` : ""}
+                        ${t.tesvil_tutari ? `<div class="meta"><span>${escapeHtml(t.tesvil_tutari)}</span></div>` : ""}
+                        ${t.tutari_tahmini_profil ? `<div class="meta"><span>Tahmini: ₺${t.tutari_tahmini_profil.toLocaleString('tr-TR', {maximumFractionDigits:0})}</span></div>` : ""}
                         ${t.gerekce.length ? `<div class="meta" style="flex-direction:column; align-items:flex-start; gap:5px; margin-top:8px;">${t.gerekce.map(g => `<span>✓ ${escapeHtml(g)}</span>`).join("")}</div>` : ""}
-                        ${t.eksik_kriterler.length ? `<div class="meta" style="flex-direction:column; align-items:flex-start; gap:5px; margin-top:8px; color:#856404;">${t.eksik_kriterler.map(g => `<span>⚠ ${escapeHtml(g)}</span>`).join("")}</div>` : ""}
+                        ${t.eksik_kriterler.length ? `<div class="meta" style="flex-direction:column; align-items:flex-start; gap:5px; margin-top:8px; color:#8A5200;">${t.eksik_kriterler.map(g => `<span>⚠ ${escapeHtml(g)}</span>`).join("")}</div>` : ""}
 
-                        <details style="margin-top:15px; padding-top:15px; border-top:1px solid #eee;">
-                            <summary style="cursor:pointer; font-weight:bold; color:#667eea;">📋 Başvuru Rehberi</summary>
+                        <details style="margin-top:15px; padding-top:15px; border-top:1px solid #D9E1DD;">
+                            <summary style="cursor:pointer; font-weight:bold; color:#0F5C4A;">Başvuru Rehberi</summary>
                             <div style="margin-top:10px; font-size:13px; line-height:1.6;">
                                 ${t.tutari_hesaplama_formulu ? `<div style="margin-bottom:10px;"><strong>Tutar Hesaplama:</strong> ${escapeHtml(t.tutari_hesaplama_formulu)}</div>` : ""}
                                 ${t.basvuru_suresi ? `<div style="margin-bottom:8px;"><strong>Başvuru Süresi:</strong> ${escapeHtml(t.basvuru_suresi)}</div>` : ""}
@@ -1841,13 +1903,13 @@
                                 ${t.basvuru_sartlari && t.basvuru_sartlari.length ? `<div style="margin-bottom:8px;"><strong>Şartlar:</strong><ul style="margin:5px 0 0 20px;">${t.basvuru_sartlari.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul></div>` : ""}
                                 ${t.gerekli_belgeler && t.gerekli_belgeler.length ? `<div><strong>Gerekli Belgeler:</strong><ul style="margin:5px 0 0 20px;">${t.gerekli_belgeler.map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul></div>` : ""}
                                 ${!t.basvuru_suresi && !t.basvuru_yeri && !(t.basvuru_sartlari && t.basvuru_sartlari.length) ? `
-                                <div style="color:#856404;">Bu destek için şart/belge/tarih detayı henüz sistemimizde işlenmedi.${guvenliUrl(t.kaynak_url) ? ` Güncel ve kesin bilgi için <a href="${guvenliUrl(t.kaynak_url)}" target="_blank" rel="noopener">resmi kaynağı</a> inceleyin.` : " Kurumun resmi web sitesinden kontrol edin."}</div>
+                                <div style="color:#8A5200;">Bu destek için şart/belge/tarih detayı henüz sistemimizde işlenmedi.${guvenliUrl(t.kaynak_url) ? ` Güncel ve kesin bilgi için <a href="${guvenliUrl(t.kaynak_url)}" target="_blank" rel="noopener">resmi kaynağı</a> inceleyin.` : " Kurumun resmi web sitesinden kontrol edin."}</div>
                                 ` : ""}
                             </div>
                         </details>
 
-                        ${guvenliUrl(t.kaynak_url) ? `<a href="${guvenliUrl(t.kaynak_url)}" target="_blank" rel="noopener" style="display:inline-block; margin-top:10px; padding:7px 14px; background:#667eea; color:white; text-decoration:none; border-radius:5px; font-size:12px; font-weight:bold;">🔗 Resmi Kaynak</a>` : ""}
-                        <button type="button" class="ikincil-btn" data-tikla="kontrolListesiAc" data-arg="${escapeHtml(String(t.id))}" style="margin-top:10px; padding:6px 12px; font-size:12px;">☑ Kontrol listesi</button>
+                        ${guvenliUrl(t.kaynak_url) ? `<a href="${guvenliUrl(t.kaynak_url)}" target="_blank" rel="noopener" style="display:inline-block; margin-top:10px; padding:7px 14px; background:#0F5C4A; color:white; text-decoration:none; border-radius:5px; font-size:12px; font-weight:bold;">Resmi Kaynak</a>` : ""}
+                        <button type="button" class="ikincil-btn" data-tikla="kontrolListesiAc" data-arg="${escapeHtml(String(t.id))}" style="margin-top:10px; padding:6px 12px; font-size:12px;">Kontrol listesi</button>
                     </div>
                 `).join("") + kiyaslamaTablosuHtml;
             } catch (e) {
@@ -1896,7 +1958,7 @@
 
                     girdiKartiHtml = `
                     <div class="stat-card" style="margin-top:20px;">
-                        <h3>📦 Tarımsal Girdi Fiyat Artışı <span style="font-weight:normal; color:#999; font-size:12px;">(Son 1 Yıl, TÜİK)</span></h3>
+                        <h3>Tarımsal Girdi Fiyat Artışı <span style="font-weight:normal; color:#4F5D58; font-size:12px;">(Son 1 Yıl, TÜİK)</span></h3>
                         <div class="girdi-enflasyon-grid">
                             ${siraliGirdiler.map(([anahtar, deger], i) => `
                                 <div class="girdi-enflasyon-item ${i === 0 ? "en-yuksek" : ""}">
@@ -1913,49 +1975,49 @@
                     const uf = b.guncel_urun_fiyati;
                     const kaliteEtiketleri = { sofralik_standart: "Sofralık Standart", sofralik_premium: "Sofralık Premium", sanayilik_recellik: "Sanayilik/Reçellik" };
                     urunFiyatiHtml = `
-                    <div class="stat-card" style="margin-top:20px; border-left-color:#2ecc71;">
-                        <h3>🍓 Güncel Hal Fiyatı <span style="font-weight:normal; color:#999; font-size:12px;">(${uf.veri_tarihi})</span></h3>
+                    <div class="stat-card" style="margin-top:20px; border-left-color:#1E6B3A;">
+                        <h3>Güncel Hal Fiyatı <span style="font-weight:normal; color:#4F5D58; font-size:12px;">(${uf.veri_tarihi})</span></h3>
                         <div style="display:flex; gap:30px; flex-wrap:wrap; margin-top:12px;">
                             ${uf.kalite_bazli_fiyatlar.map(k => `
                                 <div>
-                                    <div style="font-size:20px; font-weight:bold; color:#27ae60;">₺${k.fiyat_kg.toFixed(2)}/kg</div>
-                                    <div style="font-size:11px; color:#999;">${kaliteEtiketleri[k.kalite_sinifi] || k.kalite_sinifi}${k.hacim_kg != null ? ` · ${fmt(k.hacim_kg)} kg hacim` : ""}</div>
+                                    <div style="font-size:20px; font-weight:bold; color:#1E6B3A;">₺${k.fiyat_kg.toFixed(2)}/kg</div>
+                                    <div style="font-size:11px; color:#4F5D58;">${kaliteEtiketleri[k.kalite_sinifi] || k.kalite_sinifi}${k.hacim_kg != null ? ` · ${fmt(k.hacim_kg)} kg hacim` : ""}</div>
                                 </div>
                             `).join("")}
                         </div>
-                        <p style="font-size:11px; color:#999; margin-top:10px;">${uf.kaynak}. Bölgenize ve kalite sınıfınıza göre gerçek teklifler farklılık gösterebilir.</p>
+                        <p style="font-size:11px; color:#4F5D58; margin-top:10px;">${uf.kaynak}. Bölgenize ve kalite sınıfınıza göre gerçek teklifler farklılık gösterebilir.</p>
                     </div>`;
                 } else if (b.guncel_urun_fiyati && b.guncel_urun_fiyati.kaynak_tipi === "hal_genel") {
                     const uf = b.guncel_urun_fiyati;
                     urunFiyatiHtml = `
-                    <div class="stat-card" style="margin-top:20px; border-left-color:#2ecc71;">
-                        <h3>🧺 Güncel Hal Fiyatı — ${uf.urun_adi} <span style="font-weight:normal; color:#999; font-size:12px;">(${uf.veri_tarihi})</span></h3>
+                    <div class="stat-card" style="margin-top:20px; border-left-color:#1E6B3A;">
+                        <h3>Güncel Hal Fiyatı — ${uf.urun_adi} <span style="font-weight:normal; color:#4F5D58; font-size:12px;">(${uf.veri_tarihi})</span></h3>
                         <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:12px;">
                             ${uf.kalemler.map(k => `
                                 <div>
-                                    <div style="font-size:18px; font-weight:bold; color:#27ae60;">₺${k.fiyat_kg.toFixed(2)}/kg</div>
-                                    <div style="font-size:11px; color:#999;">${k.urun_cinsi} · ${k.urun_turu}${k.miktar_kg != null ? ` · ${fmt(k.miktar_kg)} kg` : ""}</div>
+                                    <div style="font-size:18px; font-weight:bold; color:#1E6B3A;">₺${k.fiyat_kg.toFixed(2)}/kg</div>
+                                    <div style="font-size:11px; color:#4F5D58;">${k.urun_cinsi} · ${k.urun_turu}${k.miktar_kg != null ? ` · ${fmt(k.miktar_kg)} kg` : ""}</div>
                                 </div>
                             `).join("")}
                         </div>
-                        <p style="font-size:11px; color:#999; margin-top:10px;">${uf.kaynak}. Bölgenize ve çeşide göre gerçek teklifler farklılık gösterebilir.</p>
+                        <p style="font-size:11px; color:#4F5D58; margin-top:10px;">${uf.kaynak}. Bölgenize ve çeşide göre gerçek teklifler farklılık gösterebilir.</p>
                     </div>`;
                 } else if (b.guncel_urun_fiyati) {
                     const uf = b.guncel_urun_fiyati;
                     urunFiyatiHtml = `
-                    <div class="stat-card" style="margin-top:20px; border-left-color:#2ecc71;">
-                        <h3>🌾 Güncel Ürün Fiyatı <span style="font-weight:normal; color:#999; font-size:12px;">(TMO ${uf.sezon} sezonu)</span></h3>
+                    <div class="stat-card" style="margin-top:20px; border-left-color:#1E6B3A;">
+                        <h3>Güncel Ürün Fiyatı <span style="font-weight:normal; color:#4F5D58; font-size:12px;">(TMO ${uf.sezon} sezonu)</span></h3>
                         <div style="display:flex; gap:30px; flex-wrap:wrap; margin-top:12px;">
                             <div>
-                                <div style="font-size:20px; font-weight:bold; color:#27ae60;">${fmt(uf.alim_fiyati_ton)}/ton</div>
-                                <div style="font-size:11px; color:#999;">TMO garanti alım fiyatı</div>
+                                <div style="font-size:20px; font-weight:bold; color:#1E6B3A;">${fmt(uf.alim_fiyati_ton)}/ton</div>
+                                <div style="font-size:11px; color:#4F5D58;">TMO garanti alım fiyatı</div>
                             </div>
                             <div>
-                                <div style="font-size:20px; font-weight:bold; color:#27ae60;">${fmt(uf.destekli_gelir_ton)}/ton</div>
-                                <div style="font-size:11px; color:#999;">Destekler dahil tahmini gelir</div>
+                                <div style="font-size:20px; font-weight:bold; color:#1E6B3A;">${fmt(uf.destekli_gelir_ton)}/ton</div>
+                                <div style="font-size:11px; color:#4F5D58;">Destekler dahil tahmini gelir</div>
                             </div>
                         </div>
-                        <p style="font-size:11px; color:#999; margin-top:10px;">${uf.urun_adi} için ${uf.kaynak}. Piyasada bu taban fiyatın üzerinde teklif de alabilirsiniz — özel alıcılarla pazarlık ederken bu rakamı referans olarak kullanın.</p>
+                        <p style="font-size:11px; color:#4F5D58; margin-top:10px;">${uf.urun_adi} için ${uf.kaynak}. Piyasada bu taban fiyatın üzerinde teklif de alabilirsiniz — özel alıcılarla pazarlık ederken bu rakamı referans olarak kullanın.</p>
                     </div>`;
                 }
 
@@ -1964,16 +2026,16 @@
                     const ifz = b.guncel_ihracat_fiyati;
                     ihracatFiyatiHtml = `
                     <div class="stat-card" style="margin-top:20px; border-left-color:#e67e22;">
-                        <h3>🚢 İhracat Referans Fiyatı <span style="font-weight:normal; color:#999; font-size:12px;">(${ifz.veri_tarihi})</span></h3>
+                        <h3>İhracat Referans Fiyatı <span style="font-weight:normal; color:#4F5D58; font-size:12px;">(${ifz.veri_tarihi})</span></h3>
                         <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:12px;">
                             ${ifz.kalemler.map(k => `
                                 <div>
                                     <div style="font-size:18px; font-weight:bold; color:#d35400;">₺${k.fiyat_kg.toFixed(2)}/kg</div>
-                                    <div style="font-size:11px; color:#999;">${k.urun_cinsi} · ${k.urun_turu}${k.miktar_kg != null ? ` · ${fmt(k.miktar_kg)} kg` : ""}</div>
+                                    <div style="font-size:11px; color:#4F5D58;">${k.urun_cinsi} · ${k.urun_turu}${k.miktar_kg != null ? ` · ${fmt(k.miktar_kg)} kg` : ""}</div>
                                 </div>
                             `).join("")}
                         </div>
-                        <p style="font-size:11px; color:#999; margin-top:10px;">${ifz.kaynak}. Gümrük/ihracat beyanında kullanılan resmi referans fiyattır, gerçek satış fiyatınız farklı olabilir.</p>
+                        <p style="font-size:11px; color:#4F5D58; margin-top:10px;">${ifz.kaynak}. Gümrük/ihracat beyanında kullanılan resmi referans fiyattır, gerçek satış fiyatınız farklı olabilir.</p>
                     </div>`;
                 }
 
@@ -1982,32 +2044,32 @@
                     const dt = b.tarim_dis_ticaret;
                     const acikMi = dt.denge_milyon_usd < 0;
                     disTicaretHtml = `
-                    <div class="stat-card" style="margin-top:20px; border-left-color:${acikMi ? "#e74c3c" : "#27ae60"};">
-                        <h3>🌍 Tarım Sektörü Dış Ticareti <span style="font-weight:normal; color:#999; font-size:12px;">(TÜİK/EVDS, aylık)</span></h3>
+                    <div class="stat-card" style="margin-top:20px; border-left-color:${acikMi ? "#B3261E" : "#1E6B3A"};">
+                        <h3>Tarım Sektörü Dış Ticareti <span style="font-weight:normal; color:#4F5D58; font-size:12px;">(TÜİK/EVDS, aylık)</span></h3>
                         <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:12px;">
                             <div>
-                                <div style="font-size:18px; font-weight:bold; color:#27ae60;">$${dt.ihracat_milyon_usd.toLocaleString('tr-TR')}M</div>
-                                <div style="font-size:11px; color:#999;">İhracat</div>
+                                <div style="font-size:18px; font-weight:bold; color:#1E6B3A;">$${dt.ihracat_milyon_usd.toLocaleString('tr-TR')}M</div>
+                                <div style="font-size:11px; color:#4F5D58;">İhracat</div>
                             </div>
                             <div>
-                                <div style="font-size:18px; font-weight:bold; color:#e74c3c;">$${dt.ithalat_milyon_usd.toLocaleString('tr-TR')}M</div>
-                                <div style="font-size:11px; color:#999;">İthalat</div>
+                                <div style="font-size:18px; font-weight:bold; color:#B3261E;">$${dt.ithalat_milyon_usd.toLocaleString('tr-TR')}M</div>
+                                <div style="font-size:11px; color:#4F5D58;">İthalat</div>
                             </div>
                             <div>
-                                <div style="font-size:18px; font-weight:bold; color:${acikMi ? "#e74c3c" : "#27ae60"};">${acikMi ? "-" : "+"}$${Math.abs(dt.denge_milyon_usd).toLocaleString('tr-TR')}M</div>
-                                <div style="font-size:11px; color:#999;">${acikMi ? "Dış ticaret açığı" : "Dış ticaret fazlası"}</div>
+                                <div style="font-size:18px; font-weight:bold; color:${acikMi ? "#B3261E" : "#1E6B3A"};">${acikMi ? "-" : "+"}$${Math.abs(dt.denge_milyon_usd).toLocaleString('tr-TR')}M</div>
+                                <div style="font-size:11px; color:#4F5D58;">${acikMi ? "Dış ticaret açığı" : "Dış ticaret fazlası"}</div>
                             </div>
                         </div>
-                        <p style="font-size:11px; color:#999; margin-top:10px;">Sektörün genel rekabet gücüne dair bir referanstır, işletmenizin ihracat/ithalat durumunu yansıtmaz.</p>
+                        <p style="font-size:11px; color:#4F5D58; margin-top:10px;">Sektörün genel rekabet gücüne dair bir referanstır, işletmenizin ihracat/ithalat durumunu yansıtmaz.</p>
                     </div>`;
                 }
 
                 let urunVeriYokHtml = "";
                 if (b.urun_veri_yok_mesaji) {
                     urunVeriYokHtml = `
-                    <div class="stat-card" style="margin-top:20px; border-left-color:#95a5a6; background:#f8f9fa;">
-                        <h3 style="display:flex; align-items:center; gap:8px;">🌱 Ürün Bazlı Veri Yok</h3>
-                        <p style="font-size:13px; color:#666; margin-top:8px; line-height:1.5;">${b.urun_veri_yok_mesaji}</p>
+                    <div class="stat-card" style="margin-top:20px; border-left-color:#4F5D58; background:#F3F6F4;">
+                        <h3 style="display:flex; align-items:center; gap:8px;">Ürün Bazlı Veri Yok</h3>
+                        <p style="font-size:13px; color:#4F5D58; margin-top:8px; line-height:1.5;">${b.urun_veri_yok_mesaji}</p>
                     </div>`;
                 }
 
@@ -2015,13 +2077,13 @@
                 if (b.bolgesel_tavsiye) {
                     const bt = b.bolgesel_tavsiye;
                     bolgeselTavsiyeHtml = `
-                    <div class="stat-card" style="margin-top:20px; border-left-color:#8e44ad;">
-                        <h3 style="display:flex; align-items:center; gap:8px;">📍 ${bt.bolge_adi} - Bölgesel Tarım Tavsiyesi</h3>
+                    <div class="stat-card" style="margin-top:20px; border-left-color:#0F5C4A;">
+                        <h3 style="display:flex; align-items:center; gap:8px;">${bt.bolge_adi} - Bölgesel Tarım Tavsiyesi</h3>
                         <div style="display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;">
-                            ${bt.one_cikan_urunler.map(u => `<span style="background:#f3e5f5; color:#6c3483; padding:4px 10px; border-radius:12px; font-size:12px;">${u}</span>`).join("")}
+                            ${bt.one_cikan_urunler.map(u => `<span style="background:#E3F1EC; color:#0A4638; padding:4px 10px; border-radius:12px; font-size:12px;">${u}</span>`).join("")}
                         </div>
-                        <p style="font-size:13px; color:#444; line-height:1.6;">${bt.tavsiye}</p>
-                        <p style="font-size:11px; color:#999; margin-top:8px;">${bt.kaynak}</p>
+                        <p style="font-size:13px; color:#15211D; line-height:1.6;">${bt.tavsiye}</p>
+                        <p style="font-size:11px; color:#4F5D58; margin-top:8px;">${bt.kaynak}</p>
                     </div>`;
                 }
 
@@ -2029,7 +2091,7 @@
                 if (b.en_yuksek_artan_girdi) {
                     enYuksekBanner = `
                     <div class="note-item note-highlight" style="margin-top:20px;">
-                        <span class="note-icon">🔥</span>
+                        <span class="note-icon"></span>
                         <span><strong>En hızlı artan gideriniz: ${b.en_yuksek_artan_girdi.etiket}</strong> — son 1 yılda %${b.en_yuksek_artan_girdi.artis} arttı.
                         Bütçenizde bu kalem için pay ayırırken önceliklendirin; tam gübre/ilaç türü ve dozu için İl/İlçe Tarım Müdürlüğü'nden toprak tahlili bazlı tavsiye alın.</span>
                     </div>`;
@@ -2040,12 +2102,12 @@
                 // tekrarini onlemek adina o notu genel listeden cikar.
                 const notIkonla = (metin) => {
                     if (metin.includes("TUIK Tarimsal Girdi") || metin.includes("Tarımsal Girdi")) return null;
-                    if (metin.includes("altinda") || metin.includes("altında")) return { tip: "note-info", ikon: "📉" };
-                    if (metin.includes("uzerinde") || metin.includes("üzerinde")) return { tip: "note-warning", ikon: "📈" };
-                    if (metin.includes("araligina uygun") || metin.includes("aralığına uygun")) return { tip: "note-good", ikon: "✅" };
-                    if (metin.includes("Ilk yil") || metin.includes("İlk yil") || metin.includes("İlk yıl")) return { tip: "note-warning", ikon: "🏗️" };
-                    if (metin.includes("TUFE") || metin.includes("TÜFE")) return { tip: "note-info", ikon: "📊" };
-                    if (metin.includes("kar orani") || metin.includes("kâr oranı")) return { tip: "note-info", ikon: "💹" };
+                    if (metin.includes("altinda") || metin.includes("altında")) return { tip: "note-info", ikon: "" };
+                    if (metin.includes("uzerinde") || metin.includes("üzerinde")) return { tip: "note-warning", ikon: "" };
+                    if (metin.includes("araligina uygun") || metin.includes("aralığına uygun")) return { tip: "note-good", ikon: "" };
+                    if (metin.includes("Ilk yil") || metin.includes("İlk yil") || metin.includes("İlk yıl")) return { tip: "note-warning", ikon: "" };
+                    if (metin.includes("TUFE") || metin.includes("TÜFE")) return { tip: "note-info", ikon: "" };
+                    if (metin.includes("kar orani") || metin.includes("kâr oranı")) return { tip: "note-info", ikon: "" };
                     if (metin.includes("benchmark bulunamadi") || metin.includes("benchmark bulunamadı")) return { tip: "note-info", ikon: "ℹ️" };
                     return { tip: "note-info", ikon: "ℹ️" };
                 };
@@ -2061,7 +2123,7 @@
 
                 const analistPaneliHtml = b.analist_onerileri && b.analist_onerileri.length ? `
                     <div class="analist-paneli">
-                        <div class="baslik">📋 Analist Önerileri</div>
+                        <div class="baslik">Analist Önerileri</div>
                         <div class="alt-baslik">Profilinize göre otomatik oluşturulan, sektör ortalamalarına dayalı yol gösterici öneriler — muhasebe/yatırım danışmanlığı yerine geçmez.</div>
                         <div class="analist-oneri-list">
                             ${b.analist_onerileri.map((oneri, i) => `
@@ -2079,17 +2141,17 @@
                     <div class="stats">
                         <div class="stat-card">
                             <h3>Sektör Ortalamasına Göre Stok Maliyeti</h3>
-                            <p style="color:#888; font-size:12px; margin:2px 0 6px;">Cironuza göre sektör aralığı; harcama hedefi değil, kıyas ölçüsüdür.</p>
+                            <p style="color:#4F5D58; font-size:12px; margin:2px 0 6px;">Cironuza göre sektör aralığı; harcama hedefi değil, kıyas ölçüsüdür.</p>
                             <div class="value" style="font-size:20px;">${fmt(b.stok_maliyeti_min)} - ${fmt(b.stok_maliyeti_max)}</div>
                             ${b.gelecek_yil_stok_min != null ? `<p style="color:#2980b9; margin-top:8px;">Önümüzdeki 12 ay (TÜFE düzeltmeli): <b>${fmt(b.gelecek_yil_stok_min)} - ${fmt(b.gelecek_yil_stok_max)}</b></p>` : ""}
-                            ${b.mevcut_stok_gideri != null ? `<p style="color:#999; margin-top:8px;">Mevcut gideriniz: ${fmt(b.mevcut_stok_gideri)}${b.gider_sapma_yuzdesi != null ? ` <span style="font-weight:bold; color:${b.gider_sapma_yuzdesi < 0 ? '#e67e22' : '#c0392b'};">(sektör ortalamasından %${Math.abs(b.gider_sapma_yuzdesi).toFixed(0)} ${b.gider_sapma_yuzdesi < 0 ? 'düşük' : 'yüksek'})</span>` : ""}</p>` : ""}
+                            ${b.mevcut_stok_gideri != null ? `<p style="color:#4F5D58; margin-top:8px;">Mevcut gideriniz: ${fmt(b.mevcut_stok_gideri)}${b.gider_sapma_yuzdesi != null ? ` <span style="font-weight:bold; color:${b.gider_sapma_yuzdesi < 0 ? '#e67e22' : '#B3261E'};">(sektör ortalamasından %${Math.abs(b.gider_sapma_yuzdesi).toFixed(0)} ${b.gider_sapma_yuzdesi < 0 ? 'düşük' : 'yüksek'})</span>` : ""}</p>` : ""}
                         </div>
                         <div class="stat-card">
                             <h3>Sektör Ortalamasına Göre Reklam Bütçesi</h3>
-                            <p style="color:#888; font-size:12px; margin:2px 0 6px;">Cironuza göre sektör aralığı; harcama hedefi değil, kıyas ölçüsüdür.</p>
+                            <p style="color:#4F5D58; font-size:12px; margin:2px 0 6px;">Cironuza göre sektör aralığı; harcama hedefi değil, kıyas ölçüsüdür.</p>
                             <div class="value" style="font-size:20px;">${fmt(b.reklam_butcesi_min)} - ${fmt(b.reklam_butcesi_max)}</div>
                             ${b.gelecek_yil_reklam_min != null ? `<p style="color:#2980b9; margin-top:8px;">Önümüzdeki 12 ay (TÜFE düzeltmeli): <b>${fmt(b.gelecek_yil_reklam_min)} - ${fmt(b.gelecek_yil_reklam_max)}</b></p>` : ""}
-                            ${b.mevcut_reklam_gideri != null ? `<p style="color:#999; margin-top:8px;">Mevcut gideriniz: ${fmt(b.mevcut_reklam_gideri)}</p>` : ""}
+                            ${b.mevcut_reklam_gideri != null ? `<p style="color:#4F5D58; margin-top:8px;">Mevcut gideriniz: ${fmt(b.mevcut_reklam_gideri)}</p>` : ""}
                         </div>
                         ${b.yillik_tufe != null ? `
                         <div class="stat-card">
@@ -2100,7 +2162,7 @@
                         <div class="stat-card">
                             <h3>Sektör Net Kâr Oranı</h3>
                             <div class="value" style="font-size:20px;">%${(b.sektor_net_kar_orani * 100).toFixed(1)}</div>
-                            <p style="color:#999; margin-top:8px;">TCMB Sektör Bilançoları (net kâr / net satış)</p>
+                            <p style="color:#4F5D58; margin-top:8px;">TCMB Sektör Bilançoları (net kâr / net satış)</p>
                         </div>` : ""}
                     </div>
                     ${girdiKartiHtml}
@@ -2151,7 +2213,9 @@
             onTarimKategoriDegisti: () => onTarimKategoriDegisti(),
             rizaDegistir: (el) => rizaDegistir(el),
             soruAnlamaDegistir: (el) => soruAnlamaDegistir(el),
+            kapaliGosterDegistir: () => bulUygunDestekler(),
             ozetEylem: (el) => ozetEylem(el),
+            rehberGizle: () => rehberGizle(),
             kontrolListesiAc: (el) => kontrolListesiAc(el.dataset.arg),
             klKaydet: (el) => klKaydet(el),
             // "Hiçbiri yok" ile bir sertifika aynı anda seçilemez (sunucu da reddeder; app/schemas.py).

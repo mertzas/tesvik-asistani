@@ -13,7 +13,7 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #0F5C4A;
             min-height: 100vh;
             display: flex;
             flex-wrap: wrap;
@@ -29,7 +29,7 @@
         .sidebar {
             width: 250px;
             background: #1e1e2e;
-            color: #e0e0e0;
+            color: #D9E1DD;
             padding: 20px;
             overflow-y: auto;
             box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
@@ -39,7 +39,7 @@
             font-size: 18px;
             font-weight: bold;
             margin-bottom: 30px;
-            color: #667eea;
+            color: #0F5C4A;
         }
 
         .sidebar-menu {
@@ -51,7 +51,7 @@
         }
 
         .sidebar-menu a {
-            color: #e0e0e0;
+            color: #D9E1DD;
             text-decoration: none;
             padding: 10px 15px;
             display: block;
@@ -61,7 +61,7 @@
 
         .sidebar-menu a:hover,
         .sidebar-menu a.active {
-            background: #667eea;
+            background: #0F5C4A;
             color: white;
         }
 
@@ -91,78 +91,78 @@
         .sidebar-menu .menu-grup { margin: 18px 0 6px; padding: 0 15px; font-size: 11px; letter-spacing: .08em;
                                    text-transform: uppercase; color: rgba(255,255,255,.45); }
         .profil-form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
-        .form-bolum-baslik { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: bold; color: #444; }
-        .profil-ayrinti { grid-column: 1 / -1; border: 1px solid #e6e8f0; border-radius: 8px; padding: 12px 16px; background: #fafbff; }
-        .profil-ayrinti > summary { cursor: pointer; font-weight: bold; color: #4b55c4; font-size: 14px; }
+        .form-bolum-baslik { grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: bold; color: #15211D; }
+        .profil-ayrinti { grid-column: 1 / -1; border: 1px solid #D9E1DD; border-radius: 8px; padding: 12px 16px; background: #F3F6F4; }
+        .profil-ayrinti > summary { cursor: pointer; font-weight: bold; color: #0A4638; font-size: 14px; }
         .profil-ayrinti-ic { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 14px; }
         .bolum-ust { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
         .bolum-ust .bolum-aciklama { margin: 0; flex: 1; }
         .bolum-ust-eylem { display: flex; gap: 8px; flex-wrap: wrap; }
         .cagri-cip { display: inline-block; margin: 2px 0 8px; padding: 3px 10px; border-radius: 100px; font-size: 12px;
-                     font-weight: bold; background: #eef0fb; color: #4b55c4; }
-        .cagri-cip.acik { background: #e3f3ea; color: #1d7a4f; }
+                     font-weight: bold; background: #E3F1EC; color: #0A4638; }
+        .cagri-cip.acik { background: #E4F3E8; color: #1E6B3A; }
         .ozet-adim { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-                     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 12px;
+                     background: #0F5C4A; color: #fff; border-radius: 12px;
                      padding: 22px 24px; margin-bottom: 20px; }
         .ozet-adim .etiket { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
         .ozet-adim .metin { font-size: 17px; font-weight: bold; margin-top: 4px; max-width: 62ch; }
-        .ozet-adim button { background: #fff; color: #4b55c4; border: 0; border-radius: 6px; padding: 10px 18px;
+        .ozet-adim button { background: #fff; color: #0A4638; border: 0; border-radius: 6px; padding: 10px 18px;
                             font-weight: bold; cursor: pointer; }
         .ozet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
         .ozet-kart { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.06); min-width: 0; }
-        .ozet-kart h3 { font-size: 16px; margin: 0 0 12px; color: #333; }
-        .ozet-kart .bos { color: #777; font-size: 14px; }
+        .ozet-kart h3 { font-size: 16px; margin: 0 0 12px; color: #15211D; }
+        .ozet-kart .bos { color: #4F5D58; font-size: 14px; }
         .ozet-satir { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0;
-                      border-top: 1px solid #f0f0f4; }
+                      border-top: 1px solid #D9E1DD; }
         .ozet-satir:first-of-type { border-top: 0; }
-        .ozet-satir .ad { font-weight: bold; font-size: 14px; color: #333; }
-        .ozet-satir .alt { font-size: 12px; color: #777; margin-top: 2px; }
+        .ozet-satir .ad { font-weight: bold; font-size: 14px; color: #15211D; }
+        .ozet-satir .alt { font-size: 12px; color: #4F5D58; margin-top: 2px; }
         .ozet-satir button { flex: 0 0 auto; }
-        .tamamlanma { height: 8px; background: #eef0fb; border-radius: 100px; overflow: hidden; margin: 6px 0 12px; }
-        .tamamlanma span { display: block; height: 100%; background: #667eea; }
-        .ozet-kart ul.eksikler { margin: 0; padding-left: 18px; font-size: 13px; color: #555; line-height: 1.6; }
+        .tamamlanma { height: 8px; background: #E3F1EC; border-radius: 100px; overflow: hidden; margin: 6px 0 12px; }
+        .tamamlanma span { display: block; height: 100%; background: #0F5C4A; }
+        .ozet-kart ul.eksikler { margin: 0; padding-left: 18px; font-size: 13px; color: #4F5D58; line-height: 1.6; }
         .ozet-tam { grid-column: 1 / -1; }
         /* Hazırlık yol haritası ve e-ihracat hesaplayıcı (app/hazirlik.py) */
-        .hz-adim { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #eef0f5; }
+        .hz-adim { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #D9E1DD; }
         .hz-adim:first-child { border-top: 0; }
         .hz-adim .govde { flex: 1; min-width: 0; }
-        .hz-adim .ad { font-weight: bold; color: #333; }
-        .hz-adim .alt { font-size: 13px; color: #666; margin-top: 4px; line-height: 1.5; }
-        .hz-adim details { font-size: 13px; color: #555; margin-top: 6px; }
+        .hz-adim .ad { font-weight: bold; color: #15211D; }
+        .hz-adim .alt { font-size: 13px; color: #4F5D58; margin-top: 4px; line-height: 1.5; }
+        .hz-adim details { font-size: 13px; color: #4F5D58; margin-top: 6px; }
         .hz-adim details li { margin: 2px 0; }
-        .hz-adim.tamam .ad { color: #1d7a4f; }
-        .hz-adim label.tamamla { font-size: 13px; white-space: nowrap; cursor: pointer; color: #4b55c4; }
-        .hz-sayi { display: inline-block; padding: 2px 9px; border-radius: 100px; background: #eef0ff; color: #4b55c4; font-size: 12px; font-weight: bold; }
+        .hz-adim.tamam .ad { color: #1E6B3A; }
+        .hz-adim label.tamamla { font-size: 13px; white-space: nowrap; cursor: pointer; color: #0A4638; }
+        .hz-sayi { display: inline-block; padding: 2px 9px; border-radius: 100px; background: #E3F1EC; color: #0A4638; font-size: 12px; font-weight: bold; }
         .eh-detay > summary { cursor: pointer; list-style: none; }
         .eh-detay > summary::-webkit-details-marker { display: none; }
         .eh-detay > summary h2 { display: inline; margin: 0; }
-        .eh-detay > summary h2::before { content: "▸ "; color: #667eea; }
+        .eh-detay > summary h2::before { content: "▸ "; color: #0F5C4A; }
         .eh-detay[open] > summary h2::before { content: "▾ "; }
-        .eh-alt { display: block; font-size: 13px; color: #777; margin: 6px 0 4px; }
+        .eh-alt { display: block; font-size: 13px; color: #4F5D58; margin: 6px 0 4px; }
         .eh-form { margin-top: 8px; }
         .eh-form .form-bolum-baslik { grid-column: 1 / -1; }
-        .alan label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
-        .alan input, .alan select { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 14px; }
+        .alan label { display: block; font-size: 13px; color: #4F5D58; margin-bottom: 4px; }
+        .alan input, .alan select { width: 100%; padding: 10px; border: 2px solid #D9E1DD; border-radius: 5px; font-size: 14px; }
         .eh-eylem { grid-column: 1 / -1; }
         .eh-toplam { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
-        .eh-toplam > div { background: #f7f8fc; border-radius: 10px; padding: 14px; }
-        .eh-toplam .deger { font-size: 22px; font-weight: bold; color: #1d7a4f; }
-        .eh-toplam .etiket { font-size: 12px; color: #666; margin-top: 2px; }
+        .eh-toplam > div { background: #F3F6F4; border-radius: 10px; padding: 14px; }
+        .eh-toplam .deger { font-size: 22px; font-weight: bold; color: #1E6B3A; }
+        .eh-toplam .etiket { font-size: 12px; color: #4F5D58; margin-top: 2px; }
         .eh-tablo { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .eh-tablo th, .eh-tablo td { text-align: left; padding: 8px 6px; border-top: 1px solid #eef0f5; vertical-align: top; }
+        .eh-tablo th, .eh-tablo td { text-align: left; padding: 8px 6px; border-top: 1px solid #D9E1DD; vertical-align: top; }
         .eh-tablo td.sayi, .eh-tablo th.sayi { text-align: right; white-space: nowrap; }
         .eh-tablo .rozet-dar { display: none; }
         .durum-rozet { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: bold; }
-        .durum-rozet.uygun { background: #e3f3ea; color: #1d7a4f; }
-        .durum-rozet.hazirlik { background: #fff3dc; color: #8a5a00; }
-        .durum-rozet.teyit { background: #eef0ff; color: #4b55c4; }
-        .durum-rozet.kapali { background: #f4f4f4; color: #777; }
-        .eh-notlar { font-size: 12px; color: #777; margin-top: 12px; line-height: 1.6; padding-left: 18px; }
+        .durum-rozet.uygun { background: #E4F3E8; color: #1E6B3A; }
+        .durum-rozet.hazirlik { background: #fff3dc; color: #8A5200; }
+        .durum-rozet.teyit { background: #E3F1EC; color: #0A4638; }
+        .durum-rozet.kapali { background: #F3F6F4; color: #4F5D58; }
+        .eh-notlar { font-size: 12px; color: #4F5D58; margin-top: 12px; line-height: 1.6; padding-left: 18px; }
 
         .main-content {
             flex: 1;
             padding: 40px;
-            background: #f5f5f5;
+            background: #F3F6F4;
             overflow-y: auto;
         }
 
@@ -179,7 +179,7 @@
 
         .header h1 {
             font-size: 28px;
-            color: #333;
+            color: #15211D;
         }
 
         .user-info {
@@ -189,7 +189,7 @@
         }
 
         .plan-badge {
-            background: #667eea;
+            background: #0F5C4A;
             color: white;
             padding: 8px 16px;
             border-radius: 20px;
@@ -210,11 +210,11 @@
             padding: 20px;
             border-radius: 10px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #0F5C4A;
         }
 
         .stat-card h3 {
-            color: #666;
+            color: #4F5D58;
             font-size: 12px;
             text-transform: uppercase;
             margin-bottom: 10px;
@@ -223,7 +223,7 @@
         .stat-card .value {
             font-size: 32px;
             font-weight: bold;
-            color: #333;
+            color: #15211D;
         }
 
         .search-section {
@@ -243,7 +243,7 @@
         .search-box input {
             flex: 1;
             padding: 12px 20px;
-            border: 2px solid #e0e0e0;
+            border: 2px solid #D9E1DD;
             border-radius: 5px;
             font-size: 16px;
             transition: border-color 0.3s;
@@ -251,12 +251,12 @@
 
         .search-box input:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #0F5C4A;
         }
 
         .search-box button {
             padding: 12px 30px;
-            background: #667eea;
+            background: #0F5C4A;
             color: white;
             border: none;
             border-radius: 5px;
@@ -266,7 +266,7 @@
         }
 
         .search-box button:hover {
-            background: #764ba2;
+            background: #0A4638;
         }
 
         .results {
@@ -279,12 +279,12 @@
             padding: 20px;
             border-radius: 10px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #0F5C4A;
         }
 
         .result-card .kurum {
             font-size: 12px;
-            color: #667eea;
+            color: #0F5C4A;
             font-weight: bold;
             text-transform: uppercase;
             margin-bottom: 8px;
@@ -293,13 +293,13 @@
         .result-card .baslik {
             font-size: 18px;
             font-weight: bold;
-            color: #333;
+            color: #15211D;
             margin-bottom: 10px;
         }
 
         .result-card .ozet {
             font-size: 14px;
-            color: #666;
+            color: #4F5D58;
             line-height: 1.6;
             margin-bottom: 10px;
         }
@@ -308,7 +308,7 @@
             display: flex;
             gap: 20px;
             font-size: 12px;
-            color: #999;
+            color: #4F5D58;
         }
 
         .pricing-section {
@@ -326,7 +326,7 @@
         }
 
         .plan {
-            border: 2px solid #e0e0e0;
+            border: 2px solid #D9E1DD;
             padding: 20px;
             border-radius: 10px;
             text-align: center;
@@ -339,20 +339,20 @@
         }
 
         .plan.active {
-            border-color: #667eea;
-            background: #f0f4ff;
+            border-color: #0F5C4A;
+            background: #E3F1EC;
         }
 
         .plan h3 {
             font-size: 20px;
             margin-bottom: 10px;
-            color: #333;
+            color: #15211D;
         }
 
         .plan .price {
             font-size: 28px;
             font-weight: bold;
-            color: #667eea;
+            color: #0F5C4A;
             margin: 15px 0;
         }
 
@@ -364,15 +364,15 @@
 
         .plan li {
             padding: 8px 0;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid #D9E1DD;
             font-size: 14px;
-            color: #666;
+            color: #4F5D58;
         }
 
         .plan button {
             margin-top: 20px;
             padding: 10px 20px;
-            background: #667eea;
+            background: #0F5C4A;
             color: white;
             border: none;
             border-radius: 5px;
@@ -381,7 +381,7 @@
         }
 
         .plan button:hover {
-            background: #764ba2;
+            background: #0A4638;
         }
 
         .hidden {
@@ -394,128 +394,128 @@
         }
 
         /* Ayarlar, boş durumlar, önizleme notu */
-        .ayar-kutu { background: white; border: 1px solid #eee; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
-        .ayar-kutu h3 { font-size: 16px; margin-bottom: 8px; color: #333; }
-        .ayar-kutu p { font-size: 14px; color: #555; line-height: 1.6; margin-bottom: 10px; }
-        .ayar-kutu label { display: block; font-size: 14px; color: #333; margin: 8px 0; }
-        .ayar-kutu input[type="password"] { width: 100%; max-width: 320px; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px; }
-        .ayar-kutu.tehlike { border-color: #f5c2c7; background: #fff8f8; }
-        .tehlike-btn { background: #c0392b; color: white; border: 0; padding: 10px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .ayar-kutu { background: white; border: 1px solid #D9E1DD; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+        .ayar-kutu h3 { font-size: 16px; margin-bottom: 8px; color: #15211D; }
+        .ayar-kutu p { font-size: 14px; color: #4F5D58; line-height: 1.6; margin-bottom: 10px; }
+        .ayar-kutu label { display: block; font-size: 14px; color: #15211D; margin: 8px 0; }
+        .ayar-kutu input[type="password"] { width: 100%; max-width: 320px; padding: 10px; border: 2px solid #D9E1DD; border-radius: 5px; }
+        .ayar-kutu.tehlike { border-color: #FCE8E6; background: #FCE8E6; }
+        .tehlike-btn { background: #B3261E; color: white; border: 0; padding: 10px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
         .tehlike-btn:disabled { opacity: .6; cursor: default; }
-        .ikincil-btn { background: white; color: #667eea; border: 2px solid #667eea; padding: 9px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        .ikincil-btn:hover { background: #f3f4ff; }
-        .birincil-btn { background: #667eea; color: white; border: 2px solid #667eea; padding: 9px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
-        .birincil-btn:hover { background: #764ba2; border-color: #764ba2; }
+        .ikincil-btn { background: white; color: #0F5C4A; border: 2px solid #0F5C4A; padding: 9px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .ikincil-btn:hover { background: #E3F1EC; }
+        .birincil-btn { background: #0F5C4A; color: white; border: 2px solid #0F5C4A; padding: 9px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background 0.3s; }
+        .birincil-btn:hover { background: #0A4638; border-color: #0A4638; }
         .birincil-btn:disabled, .ikincil-btn:disabled { opacity: .6; cursor: default; }
         .profil-eylemler { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 
         /* Kayıt sonrası karşılama rehberi */
-        .karsilama { background: white; border: 2px solid #667eea; border-radius: 12px; padding: 18px 22px; margin: 0 0 20px; }
+        .karsilama { background: white; border: 2px solid #0F5C4A; border-radius: 12px; padding: 18px 22px; margin: 0 0 20px; }
         .karsilama[hidden] { display: none; }
         /* "label { display: block }" gibi kurallar hidden özniteliğini eziyordu: Ayarlar'da yapılandırılmamış dil modeli
            anahtarı görünüyordu (2026-10-12). */
         [hidden] { display: none !important; }
         .karsilama-ust { display: flex; justify-content: space-between; align-items: center; }
-        .karsilama-ust h2 { font-size: 20px; color: #333; }
-        .karsilama-kapat { background: none; border: none; font-size: 24px; line-height: 1; color: #888; cursor: pointer; padding: 0 4px; }
-        .karsilama > p { color: #555; margin: 6px 0 12px; font-size: 14px; }
+        .karsilama-ust h2 { font-size: 20px; color: #15211D; }
+        .karsilama-kapat { background: none; border: none; font-size: 24px; line-height: 1; color: #4F5D58; cursor: pointer; padding: 0 4px; }
+        .karsilama > p { color: #4F5D58; margin: 6px 0 12px; font-size: 14px; }
         .karsilama-adimlar { margin: 0; padding: 0; list-style: none; counter-reset: adim; display: grid; gap: 10px; }
         .karsilama-adimlar li { counter-increment: adim; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-                                flex-wrap: wrap; padding: 10px 12px 10px 46px; position: relative; background: #f7f8ff; border-radius: 8px;
-                                font-size: 14px; color: #444; line-height: 1.5; }
+                                flex-wrap: wrap; padding: 10px 12px 10px 46px; position: relative; background: #E3F1EC; border-radius: 8px;
+                                font-size: 14px; color: #15211D; line-height: 1.5; }
         .karsilama-adimlar li > div { flex: 1 1 260px; }
         .karsilama-adimlar li::before { content: counter(adim); position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-                                        width: 24px; height: 24px; border-radius: 50%; background: #667eea; color: white;
+                                        width: 24px; height: 24px; border-radius: 50%; background: #0F5C4A; color: white;
                                         font-weight: bold; font-size: 13px; display: flex; align-items: center; justify-content: center; }
-        .karsilama-adimlar li.tamam::before { content: "✓"; background: #27ae60; }
-        .karsilama-adimlar li.tamam strong { text-decoration: line-through; color: #888; }
+        .karsilama-adimlar li.tamam::before { content: "✓"; background: #1E6B3A; }
+        .karsilama-adimlar li.tamam strong { text-decoration: line-through; color: #4F5D58; }
 
         /* Başvuru kontrol listesi */
-        .bolum-aciklama { color: #666; font-size: 14px; margin: 4px 0 16px; line-height: 1.6; }
-        .bl-kart { background: white; border: 1px solid #eee; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+        .bolum-aciklama { color: #4F5D58; font-size: 14px; margin: 4px 0 16px; line-height: 1.6; }
+        .bl-kart { background: white; border: 1px solid #D9E1DD; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
                    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .bl-kart .bl-baslik { font-weight: bold; color: #333; }
-        .bl-kart .bl-kurum { font-size: 12px; color: #888; }
-        .ilerleme { height: 8px; background: #eceef8; border-radius: 4px; overflow: hidden; min-width: 120px; flex: 0 0 160px; }
-        .ilerleme > span { display: block; height: 100%; background: #27ae60; }
+        .bl-kart .bl-baslik { font-weight: bold; color: #15211D; }
+        .bl-kart .bl-kurum { font-size: 12px; color: #4F5D58; }
+        .ilerleme { height: 8px; background: #D9E1DD; border-radius: 4px; overflow: hidden; min-width: 120px; flex: 0 0 160px; }
+        .ilerleme > span { display: block; height: 100%; background: #1E6B3A; }
         .kl-ust { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-        .kl-ust h3 { font-size: 18px; color: #333; margin-bottom: 4px; }
+        .kl-ust h3 { font-size: 18px; color: #15211D; margin-bottom: 4px; }
         .kl-eylemler { display: flex; gap: 8px; flex-wrap: wrap; }
-        .kl-grup h4 { font-size: 14px; color: #667eea; margin: 16px 0 6px; }
+        .kl-grup h4 { font-size: 14px; color: #0F5C4A; margin: 16px 0 6px; }
         .kl-madde { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 6px; font-size: 14px;
                     line-height: 1.5; cursor: pointer; }
-        .kl-madde:hover { background: #f7f8ff; }
+        .kl-madde:hover { background: #E3F1EC; }
         .kl-madde input { margin-top: 4px; transform: scale(1.2); flex: 0 0 auto; }
-        .kl-madde.tamam span { color: #888; text-decoration: line-through; }
-        .kl-not { font-size: 12px; color: #888; margin-top: 14px; }
-        .kl-taslak { margin-top: 20px; padding-top: 14px; border-top: 1px solid #eee; }
+        .kl-madde.tamam span { color: #4F5D58; text-decoration: line-through; }
+        .kl-not { font-size: 12px; color: #4F5D58; margin-top: 14px; }
+        .kl-taslak { margin-top: 20px; padding-top: 14px; border-top: 1px solid #D9E1DD; }
         /* Kurallar (…desteklenmez) işaretlenmez; taslak sihirbazı (app/sablon_taslak.py) */
-        .kl-kurallar { background: #fff8eb; border-radius: 8px; padding: 10px 14px; }
-        .kl-kural { font-size: 14px; color: #6b4a00; margin: 4px 0; line-height: 1.5; }
+        .kl-kurallar { background: #FFF3DC; border-radius: 8px; padding: 10px 14px; }
+        .kl-kural { font-size: 14px; color: #8A5200; margin: 4px 0; line-height: 1.5; }
         /* Dört bölüm, dört etkileşim (2026-10-10): şart = Evet/Hayır/Emin değilim, belge/adım = kutu, bilgi = kutusuz */
-        .kl-grup-aciklama { font-size: 12px; color: #777; margin: -2px 0 8px; }
+        .kl-grup-aciklama { font-size: 12px; color: #4F5D58; margin: -2px 0 8px; }
         .kl-isler { list-style: none; margin: 0; padding: 0; }
         ol.kl-isler { list-style: decimal; padding-left: 22px; }
-        ol.kl-isler li::marker { color: #667eea; font-weight: bold; }
+        ol.kl-isler li::marker { color: #0F5C4A; font-weight: bold; }
         .kl-isler li { margin: 2px 0; }
         ul.kl-isler li { display: flex; flex-wrap: wrap; align-items: baseline; }
         ul.kl-isler li .kl-madde { flex: 1 1 auto; }
-        .kl-bolum-bilgi { background: #fff8eb; border-radius: 8px; padding: 2px 14px 10px; margin-top: 12px; }
-        .bl-uyari { margin-top: 6px; padding: 6px 10px; border-radius: 5px; background: #fff4e5; color: #8a4b00;
+        .kl-bolum-bilgi { background: #FFF3DC; border-radius: 8px; padding: 2px 14px 10px; margin-top: 12px; }
+        .bl-uyari { margin-top: 6px; padding: 6px 10px; border-radius: 5px; background: #FFF3DC; color: #8A5200;
                     font-size: 13px; overflow-wrap: anywhere; }
         .kl-profil-uyarisi { margin: 10px 0; }
         .kl-sart { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap;
-                   padding: 8px 10px; border-radius: 6px; border-left: 3px solid #d8dbef; margin: 4px 0; font-size: 14px; line-height: 1.5; }
-        .kl-sart.c-evet { border-left-color: #2e9e6b; background: #f2fbf6; }
-        .kl-sart.c-hayir { border-left-color: #d9534f; background: #fdf2f2; }
-        .kl-sart.c-bilmiyorum { border-left-color: #f0ad4e; background: #fffaf0; }
+                   padding: 8px 10px; border-radius: 6px; border-left: 3px solid #D9E1DD; margin: 4px 0; font-size: 14px; line-height: 1.5; }
+        .kl-sart.c-evet { border-left-color: #1E6B3A; background: #E4F3E8; }
+        .kl-sart.c-hayir { border-left-color: #B3261E; background: #FCE8E6; }
+        .kl-sart.c-bilmiyorum { border-left-color: #f0ad4e; background: #FFF3DC; }
         .kl-sart-metin { flex: 1 1 320px; min-width: 0; }
         .kl-sart-metin, .kl-madde span, .kl-kural { overflow-wrap: anywhere; }
         .kl-taslak-metin { overflow-x: auto; }
-        .kl-secim { display: inline-flex; border: 1px solid #cfd3ea; border-radius: 6px; overflow: hidden; flex: 0 0 auto; }
+        .kl-secim { display: inline-flex; border: 1px solid #D9E1DD; border-radius: 6px; overflow: hidden; flex: 0 0 auto; }
         .kl-secim label { cursor: pointer; }
         .kl-secim input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-        .kl-secim span { display: block; padding: 5px 11px; font-size: 13px; color: #555; border-left: 1px solid #cfd3ea; }
+        .kl-secim span { display: block; padding: 5px 11px; font-size: 13px; color: #4F5D58; border-left: 1px solid #D9E1DD; }
         .kl-secim label:first-child span { border-left: 0; }
-        .kl-secim input:focus-visible + span { outline: 2px solid #667eea; outline-offset: -2px; }
-        .kl-secim input[value="evet"]:checked + span { background: #2e9e6b; color: white; }
-        .kl-secim input[value="hayir"]:checked + span { background: #d9534f; color: white; }
+        .kl-secim input:focus-visible + span { outline: 2px solid #0F5C4A; outline-offset: -2px; }
+        .kl-secim input[value="evet"]:checked + span { background: #1E6B3A; color: white; }
+        .kl-secim input[value="hayir"]:checked + span { background: #B3261E; color: white; }
         .kl-secim input[value="bilmiyorum"]:checked + span { background: #f0ad4e; color: #3d2a00; }
         .kl-sart-yazdir { display: none; }
-        .kl-uygunluk-ozet { font-size: 13px; color: #555; margin: 0 0 6px; }
-        .kl-uygunluk-ozet.hayir { color: #a12622; background: #fdf2f2; padding: 8px 10px; border-radius: 6px; }
-        .kl-teyit { display: inline-block; font-size: 11px; color: #7a5a00; background: #fff3cd; border-radius: 10px;
+        .kl-uygunluk-ozet { font-size: 13px; color: #4F5D58; margin: 0 0 6px; }
+        .kl-uygunluk-ozet.hayir { color: #B3261E; background: #FCE8E6; padding: 8px 10px; border-radius: 6px; }
+        .kl-teyit { display: inline-block; font-size: 11px; color: #8A5200; background: #FFF3DC; border-radius: 10px;
                     padding: 1px 8px; margin-left: 4px; cursor: help; white-space: nowrap; }
-        .kl-kaynak { display: inline; font-size: 12px; color: #666; }
-        .kl-kaynak summary { display: inline; cursor: pointer; color: #667eea; list-style: none; margin-left: 4px; }
+        .kl-kaynak { display: inline; font-size: 12px; color: #4F5D58; }
+        .kl-kaynak summary { display: inline; cursor: pointer; color: #0F5C4A; list-style: none; margin-left: 4px; }
         .kl-kaynak summary::-webkit-details-marker { display: none; }
-        .kl-kaynak[open] { display: block; margin: 4px 0 6px 26px; padding: 6px 10px; background: #f6f7fb; border-radius: 6px; }
+        .kl-kaynak[open] { display: block; margin: 4px 0 6px 26px; padding: 6px 10px; background: #F3F6F4; border-radius: 6px; }
         .kl-kaynak q { font-style: italic; }
-        .kl-kapsam { font-size: 13px; color: #444; background: #f6f7fb; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;
+        .kl-kapsam { font-size: 13px; color: #15211D; background: #F3F6F4; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;
                      line-height: 1.6; }
-        .kl-kapsam.gereksiz { background: #eef7f2; color: #234d38; }
-        .kl-kapsam-not { margin-top: 6px; color: #666; }
-        .kl-yine-de summary { cursor: pointer; color: #667eea; font-size: 13px; margin-bottom: 8px; }
-        .sihirbaz { border: 1px solid #e6e8f0; border-radius: 10px; padding: 16px 18px; margin: 12px 0; background: #fafbff; }
-        .sihirbaz h4 { margin: 18px 0 8px; color: #4b55c4; font-size: 15px; }
+        .kl-kapsam.gereksiz { background: #E4F3E8; color: #1E6B3A; }
+        .kl-kapsam-not { margin-top: 6px; color: #4F5D58; }
+        .kl-yine-de summary { cursor: pointer; color: #0F5C4A; font-size: 13px; margin-bottom: 8px; }
+        .sihirbaz { border: 1px solid #D9E1DD; border-radius: 10px; padding: 16px 18px; margin: 12px 0; background: #F3F6F4; }
+        .sihirbaz h4 { margin: 18px 0 8px; color: #0A4638; font-size: 15px; }
         .sihirbaz h4:first-child { margin-top: 0; }
-        .sihirbaz textarea { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px; font: inherit; font-size: 14px; }
+        .sihirbaz textarea { width: 100%; padding: 10px; border: 2px solid #D9E1DD; border-radius: 5px; font: inherit; font-size: 14px; }
         .sh-satir { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-        .sh-satir input { padding: 8px 10px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 14px; }
+        .sh-satir input { padding: 8px 10px; border: 2px solid #D9E1DD; border-radius: 5px; font-size: 14px; }
         .sh-satir .sh-ad, .sh-satir .sh-kalem { flex: 1; min-width: 180px; }
         .sh-satir .sh-tutar { width: 160px; }
-        .sh-satir label { font-size: 13px; color: #666; display: flex; gap: 6px; align-items: center; }
+        .sh-satir label { font-size: 13px; color: #4F5D58; display: flex; gap: 6px; align-items: center; }
         .sh-hesap { margin: 10px 0; font-size: 15px; }
         .sh-eylem { margin-top: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-        .kl-taslak h4 { font-size: 14px; color: #667eea; margin-bottom: 8px; }
-        .kl-taslak p { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 10px; }
-        .kl-taslak-metin { background: #fafbff; border: 1px solid #e6e8f5; border-radius: 8px; padding: 14px 16px;
-                           font-size: 14px; line-height: 1.65; color: #333; }
-        .kl-taslak-metin h2, .kl-taslak-metin h3 { font-size: 15px; margin: 14px 0 6px; color: #333; }
+        .kl-taslak h4 { font-size: 14px; color: #0F5C4A; margin-bottom: 8px; }
+        .kl-taslak p { font-size: 13px; color: #4F5D58; line-height: 1.6; margin-bottom: 10px; }
+        .kl-taslak-metin { background: #F3F6F4; border: 1px solid #D9E1DD; border-radius: 8px; padding: 14px 16px;
+                           font-size: 14px; line-height: 1.65; color: #15211D; }
+        .kl-taslak-metin h2, .kl-taslak-metin h3 { font-size: 15px; margin: 14px 0 6px; color: #15211D; }
         .kl-taslak-metin table { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
-        .kl-taslak-metin th, .kl-taslak-metin td { padding: 5px 14px 5px 0; border-bottom: 1px solid #e6e8f0; text-align: left; vertical-align: top; }
-        .kl-taslak-metin blockquote { border-left: 3px solid #f0ad4e; background: #fff8ec; margin: 0 0 10px; padding: 8px 12px; }
-        .kl-taslak-alt { font-size: 12px; color: #888; margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .kl-taslak-metin th, .kl-taslak-metin td { padding: 5px 14px 5px 0; border-bottom: 1px solid #D9E1DD; text-align: left; vertical-align: top; }
+        .kl-taslak-metin blockquote { border-left: 3px solid #f0ad4e; background: #FFF3DC; margin: 0 0 10px; padding: 8px 12px; }
+        .kl-taslak-alt { font-size: 12px; color: #4F5D58; margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .yazdirma-baslik { display: none; }
         #yazdir-alani { display: none; }
         /* Yazdırırken liste body'nin doğrudan çocuğu olan #yazdir-alani'na kopyalanır (panel.js kontrolListesiYazdir)
@@ -525,23 +525,23 @@
             body.kl-yazdiriliyor > *:not(#yazdir-alani) { display: none !important; }
             body.kl-yazdiriliyor #yazdir-alani { display: block; padding: 0 12mm; }
             #yazdir-alani .yazdirma-gizle { display: none !important; }
-            #yazdir-alani .yazdirma-baslik { display: block; font-size: 12px; color: #555; margin-bottom: 8px; }
+            #yazdir-alani .yazdirma-baslik { display: block; font-size: 12px; color: #4F5D58; margin-bottom: 8px; }
             #yazdir-alani .kl-madde, #yazdir-alani .kl-sart { break-inside: avoid; }
             #yazdir-alani .kl-sart-yazdir { display: block; font-weight: bold; }
         }
         .anahtar input { transform: scale(1.3); margin-right: 8px; }
-        .bos-durum { text-align: center; padding: 28px 16px; color: #777; font-size: 14px; background: white; border-radius: 10px; }
-        .bos-durum a { color: #667eea; }
-        .kl-cagri { margin: 12px 0; padding: 10px 14px; background: #f3f4ff; border-radius: 6px; font-size: 13px; color: #444; }
+        .bos-durum { text-align: center; padding: 28px 16px; color: #4F5D58; font-size: 14px; background: white; border-radius: 10px; }
+        .bos-durum a { color: #0F5C4A; }
+        .kl-cagri { margin: 12px 0; padding: 10px 14px; background: #E3F1EC; border-radius: 6px; font-size: 13px; color: #15211D; }
         .kl-cagri ul { margin: 6px 0 0 18px; }
-        .kl-cagri li.acik { color: #1d7a4f; font-weight: bold; }
-        .onizleme-notu { margin-top: 8px; padding: 10px 14px; background: #fff3cd; color: #7a4b22; border-radius: 6px; font-weight: normal; font-size: 13px; }
-        .kucuk-btn { margin-top: 8px; background: #f5f6fa; border: 1px solid #ddd; border-radius: 5px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+        .kl-cagri li.acik { color: #1E6B3A; font-weight: bold; }
+        .onizleme-notu { margin-top: 8px; padding: 10px 14px; background: #FFF3DC; color: #8A5200; border-radius: 6px; font-weight: normal; font-size: 13px; }
+        .kucuk-btn { margin-top: 8px; background: #F3F6F4; border: 1px solid #D9E1DD; border-radius: 5px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
 
         /* Danışman yanıtı (akışlı): /api/sor/akis parçaları geldikçe render edilir */
         .ai-cevap {
             background: white;
-            border-left: 4px solid #667eea;
+            border-left: 4px solid #0F5C4A;
             padding: 20px 24px;
             border-radius: 10px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
@@ -549,7 +549,7 @@
         }
         .ai-baslik {
             font-size: 12px;
-            color: #667eea;
+            color: #0F5C4A;
             font-weight: bold;
             text-transform: uppercase;
             margin-bottom: 10px;
@@ -557,25 +557,25 @@
             justify-content: space-between;
             align-items: center;
         }
-        .ai-baslik .ai-durum { font-weight: normal; text-transform: none; color: #999; }
-        .ai-metin { font-size: 14px; line-height: 1.65; color: #333; word-break: break-word; }
-        .ai-metin h1, .ai-metin h2, .ai-metin h3 { font-size: 16px; margin: 18px 0 8px; color: #333; }
-        .ai-metin h4, .ai-metin h5, .ai-metin h6 { font-size: 15px; margin: 14px 0 6px; color: #444; }
+        .ai-baslik .ai-durum { font-weight: normal; text-transform: none; color: #4F5D58; }
+        .ai-metin { font-size: 14px; line-height: 1.65; color: #15211D; word-break: break-word; }
+        .ai-metin h1, .ai-metin h2, .ai-metin h3 { font-size: 16px; margin: 18px 0 8px; color: #15211D; }
+        .ai-metin h4, .ai-metin h5, .ai-metin h6 { font-size: 15px; margin: 14px 0 6px; color: #15211D; }
         .ai-metin p { margin: 6px 0; }
         .ai-metin ul, .ai-metin ol { padding-left: 22px; margin: 6px 0; }
         .ai-metin li { margin: 3px 0; }
         .ai-metin table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px; display: block; overflow-x: auto; }
-        .ai-metin th, .ai-metin td { border: 1px solid #e0e0e0; padding: 6px 8px; text-align: left; vertical-align: top; }
-        .ai-metin th { background: #f5f6fa; }
-        .ai-metin code { background: #f5f6fa; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
-        .ai-metin hr { border: 0; border-top: 1px solid #eee; margin: 14px 0; }
-        .ai-metin a { color: #667eea; }
-        .ai-metin .imlec::after { content: "▌"; color: #667eea; animation: yanip 1s steps(2) infinite; }
+        .ai-metin th, .ai-metin td { border: 1px solid #D9E1DD; padding: 6px 8px; text-align: left; vertical-align: top; }
+        .ai-metin th { background: #F3F6F4; }
+        .ai-metin code { background: #F3F6F4; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+        .ai-metin hr { border: 0; border-top: 1px solid #D9E1DD; margin: 14px 0; }
+        .ai-metin a { color: #0F5C4A; }
+        .ai-metin .imlec::after { content: "▌"; color: #0F5C4A; animation: yanip 1s steps(2) infinite; }
         @keyframes yanip { 50% { opacity: 0; } }
 
         .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
+            border: 4px solid #D9E1DD;
+            border-top: 4px solid #0F5C4A;
             border-radius: 50%;
             width: 40px;
             height: 40px;
@@ -589,16 +589,16 @@
         }
 
         .error {
-            background: #fff3cd;
-            color: #856404;
+            background: #FFF3DC;
+            color: #8A5200;
             padding: 15px;
             border-radius: 5px;
             margin-bottom: 20px;
         }
 
         .success {
-            background: #d4edda;
-            color: #155724;
+            background: #E4F3E8;
+            color: #1E6B3A;
             padding: 15px;
             border-radius: 5px;
             margin-bottom: 20px;
@@ -626,10 +626,10 @@
             margin-top: 1px;
         }
 
-        .note-info { background: #eef2ff; color: #3d4a7a; }
-        .note-warning { background: #fff3cd; color: #7a5c00; }
-        .note-good { background: #d4edda; color: #155724; }
-        .note-highlight { background: #fde8e8; color: #8a2f2f; }
+        .note-info { background: #E3F1EC; color: #0A4638; }
+        .note-warning { background: #FFF3DC; color: #8A5200; }
+        .note-good { background: #E4F3E8; color: #1E6B3A; }
+        .note-highlight { background: #FCE8E6; color: #B3261E; }
 
         .girdi-enflasyon-grid {
             display: grid;
@@ -642,32 +642,32 @@
             text-align: center;
             padding: 12px 8px;
             border-radius: 8px;
-            background: #f8f9fb;
+            background: #F3F6F4;
         }
 
         .girdi-enflasyon-item.en-yuksek {
-            background: #fde8e8;
-            box-shadow: 0 0 0 2px #f5b5b5 inset;
+            background: #FCE8E6;
+            box-shadow: 0 0 0 2px #FCE8E6 inset;
         }
 
         .girdi-enflasyon-item .deger {
             font-size: 19px;
             font-weight: bold;
-            color: #667eea;
+            color: #0F5C4A;
         }
 
         .girdi-enflasyon-item.en-yuksek .deger {
-            color: #c0392b;
+            color: #B3261E;
         }
 
         .girdi-enflasyon-item .etiket {
             font-size: 11px;
-            color: #888;
+            color: #4F5D58;
             margin-top: 4px;
         }
 
         .analist-paneli {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #0F5C4A;
             border-radius: 10px;
             padding: 22px 24px;
             margin-bottom: 20px;
@@ -726,56 +726,57 @@
             font-size: 12px; font-weight: 600; cursor: pointer;
             border: 1px solid transparent; white-space: nowrap;
         }
-        .veri-rozet.taze     { background:#e7f7ed; color:#1b7a3e; border-color:#b7e3c6; }
-        .veri-rozet.eskiyor  { background:#fff6e0; color:#8a5a00; border-color:#f0d79a; }
+        .veri-rozet.taze     { background:#E4F3E8; color:#1E6B3A; border-color:#E4F3E8; }
+        .veri-rozet.eskiyor  { background:#FFF3DC; color:#8A5200; border-color:#FFF3DC; }
         .veri-rozet.bayat,
-        .veri-rozet.veri_yok { background:#fdeaea; color:#a32020; border-color:#f2bcbc; }
-        .veri-rozet.bilinmiyor { background:#eef0f3; color:#5a6270; border-color:#d6dae0; }
+        .veri-rozet.veri_yok { background:#FCE8E6; color:#B3261E; border-color:#FCE8E6; }
+        .veri-rozet.bilinmiyor { background:#EAF0ED; color:#4F5D58; border-color:#D9E1DD; }
 
         #veri-detay {
             display: none; margin: 14px 0 0; padding: 16px 18px;
-            background: #fff; border: 1px solid #e3e6ea; border-radius: 10px;
+            background: #fff; border: 1px solid #D9E1DD; border-radius: 10px;
             font-size: 13px; line-height: 1.55;
         }
         #veri-detay table { width: 100%; border-collapse: collapse; }
         #veri-detay th, #veri-detay td {
-            text-align: left; padding: 7px 9px; border-bottom: 1px solid #f0f2f4;
+            text-align: left; padding: 7px 9px; border-bottom: 1px solid #D9E1DD;
             vertical-align: top;
         }
-        #veri-detay th { color: #6b7380; font-weight: 600; font-size: 12px; }
+        #veri-detay th { color: #4F5D58; font-weight: 600; font-size: 12px; }
         #veri-detay .nokta {
             display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px;
         }
-        #veri-detay .nokta.taze { background:#2ea55f; }
-        #veri-detay .nokta.eskiyor { background:#d99400; }
-        #veri-detay .nokta.bayat, #veri-detay .nokta.veri_yok { background:#c62828; }
-        #veri-detay .uyari-metni { color:#a32020; }
+        #veri-detay .nokta.taze { background:#1E6B3A; }
+        #veri-detay .nokta.eskiyor { background:#8A5200; }
+        #veri-detay .nokta.bayat, #veri-detay .nokta.veri_yok { background:#B3261E; }
+        #veri-detay .uyari-metni { color:#B3261E; }
         #veri-detay code {
-            background:#f4f5f7; padding:1px 5px; border-radius:4px; font-size:12px;
+            background:#F3F6F4; padding:1px 5px; border-radius:4px; font-size:12px;
         }
     </style>
+    <link rel="stylesheet" href="/static/css/tema.css">
 </head>
-<body>
+<body class="panel">
     <div class="sidebar">
-        <div class="sidebar-logo">📊 Teşvik Asistanı</div>
+        <div class="sidebar-logo"><svg viewBox="0 0 56 56" role="img" aria-label="Teşvik Asistanı"><rect width="56" height="56" rx="16" fill="#0F5C4A"/><path d="M17 37V25m11 12V17m11 20v-8" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg>Teşvik Asistanı</div>
         <ul class="sidebar-menu">
-            <li><a href="#" class="menu-link active" data-section="ozet">🏠 Ana sayfa</a></li>
-            <li><a href="#" class="menu-link" data-section="destekler">🎯 Uygun destekler</a></li>
-            <li><a href="#" class="menu-link" data-section="basvurular">☑️ Başvurularım</a></li>
-            <li><a href="#" class="menu-link" data-section="search">💬 Danışmana sor</a></li>
+            <li><a href="#" class="menu-link active" data-section="ozet"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ana sayfa</a></li>
+            <li><a href="#" class="menu-link" data-section="destekler"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Uygun destekler</a></li>
+            <li><a href="#" class="menu-link" data-section="basvurular"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10"/></svg>Başvurularım</a></li>
+            <li><a href="#" class="menu-link" data-section="search"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Danışmana sor</a></li>
             <li class="menu-grup">Hesap</li>
-            <li><a href="#" class="menu-link" data-section="profil">💼 İşletme profili</a></li>
-            <li><a href="#" class="menu-link" data-section="pricing">💳 Plan ve ödeme</a></li>
-            <li><a href="#" class="menu-link" data-section="history">📝 Soru geçmişi</a></li>
-            <li><a href="#" class="menu-link" data-section="analytics">📈 Kullanım</a></li>
-            <li><a href="#" class="menu-link" data-section="settings">⚙️ Ayarlar</a></li>
-            <li><a href="#logout" class="menu-link" id="logout-btn">🚪 Çıkış Yap</a></li>
+            <li><a href="#" class="menu-link" data-section="profil"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>İşletme profili</a></li>
+            <li><a href="#" class="menu-link" data-section="pricing"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Plan ve ödeme</a></li>
+            <li><a href="#" class="menu-link" data-section="history"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Soru geçmişi</a></li>
+            <li><a href="#" class="menu-link" data-section="analytics"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>Kullanım</a></li>
+            <li><a href="#" class="menu-link" data-section="settings"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M5 19l2-2m10-10l2-2"/></svg>Ayarlar</a></li>
+            <li><a href="#logout" class="menu-link" id="logout-btn"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14l5-5-5-5m5 5H9"/></svg>Çıkış yap</a></li>
         </ul>
     </div>
 
     <div class="main-content">
         <div class="header">
-            <h1>Hoş geldin! 👋</h1>
+            <h1>Hoş geldiniz</h1>
             <div class="user-info">
                 <span id="veri-rozet" class="veri-rozet" style="display:none"
                       title="Verilerin ne zaman guncellendigini gormek icin tiklayin"></span>
@@ -786,9 +787,9 @@
 
         <div id="veri-detay"></div>
 
-        <div id="eposta-uyari" style="display:none; background:#fff3cd; color:#856404; padding:12px 16px; border-radius:8px; margin:0 0 16px; font-size:14px;">
+        <div id="eposta-uyari" style="display:none; background:#FFF3DC; color:#8A5200; padding:12px 16px; border-radius:8px; margin:0 0 16px; font-size:14px;">
             E-posta adresiniz henüz doğrulanmadı.
-            <button type="button" id="eposta-dogrulama-gonder" style="margin-left:8px; background:none; border:none; color:#667eea; font-weight:bold; text-decoration:underline; cursor:pointer;">Doğrulama bağlantısı gönder</button>
+            <button type="button" id="eposta-dogrulama-gonder" style="margin-left:8px; background:none; border:none; color:#0F5C4A; font-weight:bold; text-decoration:underline; cursor:pointer;">Doğrulama bağlantısı gönder</button>
             <span id="eposta-uyari-sonuc" style="margin-left:8px;"></span>
         </div>
 
@@ -818,23 +819,23 @@
             <!-- İKAS mağaza verisi: yalnızca bağlantı kaydı varsa görünür (panel.js ikasKartiYukle). -->
             <div id="ikas-kart" class="search-section" style="display:none; margin-bottom:20px;">
                 <h2>İKAS mağaza verisi</h2>
-                <p id="ikas-durum" style="color:#666; margin: 8px 0 14px;"></p>
+                <p id="ikas-durum" style="color:#4F5D58; margin: 8px 0 14px;"></p>
                 <div id="ikas-ozet" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px;"></div>
-                <ul id="ikas-notlar" style="color:#555; font-size:13px; line-height:1.6; padding-left:18px; margin-bottom:14px;"></ul>
+                <ul id="ikas-notlar" style="color:#4F5D58; font-size:13px; line-height:1.6; padding-left:18px; margin-bottom:14px;"></ul>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <button type="button" class="birincil-btn" id="ikas-yenile" data-tikla="ikasYenile">Verileri yenile</button>
-                    <button type="button" class="ikincil-btn" style="color:#c0392b; border-color:#c0392b;" data-tikla="ikasBaglantiKes">Bağlantıyı kes</button>
+                    <button type="button" class="ikincil-btn" style="color:#B3261E; border-color:#B3261E;" data-tikla="ikasBaglantiKes">Bağlantıyı kes</button>
                 </div>
                 <p id="ikas-mesaj" style="font-size:13px; margin-top:10px;"></p>
             </div>
             <div class="search-section">
                 <h2>İşletme profili</h2>
-                <p style="color:#666; margin: 10px 0 20px;">Altı temel bilgi yeterli; kaydettiğinizde size uygun destekler hemen listelenir. Ayrıntılar eşleşmeyi keskinleştirir.</p>
+                <p style="color:#4F5D58; margin: 10px 0 20px;">Altı temel bilgi yeterli; kaydettiğinizde size uygun destekler hemen listelenir. Ayrıntılar eşleşmeyi keskinleştirir.</p>
                 <form id="profil-form" class="profil-form">
                     <p class="form-bolum-baslik">Temel bilgiler: eşleşmenin büyük kısmı bunlara bağlı</p>
                     <div>
-                        <label style="font-size:13px; color:#666;">Sektör</label>
-                        <select id="p-sektor" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Sektör</label>
+                        <select id="p-sektor" class="girdi">
                             <option value="tarim">Tarım</option>
                             <option value="imalat">İmalat</option>
                             <option value="perakende">Perakende</option>
@@ -846,13 +847,13 @@
                         </select>
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">İl</label>
-                        <input type="text" id="p-bolge" list="il-liste" autocomplete="off" placeholder="Listeden seçin, örn. Konya" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">İl</label>
+                        <input type="text" id="p-bolge" list="il-liste" autocomplete="off" placeholder="Listeden seçin, örn. Konya" class="girdi">
                         <datalist id="il-liste"></datalist>
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">Şirket türü</label>
-                        <select id="p-sirket-turu" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Şirket türü</label>
+                        <select id="p-sirket-turu" class="girdi">
                             <option value="">Belirtmek istemiyorum</option>
                             <option value="yok">Henüz şirket kurmadım</option>
                             <option value="sahis">Şahıs işletmesi</option>
@@ -862,15 +863,16 @@
                         </select>
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">Çalışan Sayısı</label>
-                        <input type="number" id="p-calisan" min="0" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Çalışan Sayısı</label>
+                        <input type="number" id="p-calisan" min="0" class="girdi">
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">Yıllık Ciro (₺)</label>
-                        <input type="number" id="p-ciro" min="0" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Yıllık Ciro (₺)</label>
+                        <input type="number" id="p-ciro" min="0" class="girdi">
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Tanışmada aralık seçtiyseniz çalışan sayısı ve ciro o aralığın temsilî değeridir; kesin rakamı yazın.</p>
                     </div>
                     <div style="grid-column: 1 / -1;">
-                        <label style="font-size:13px; color:#666;">Ne yapmak istiyorsunuz?</label>
+                        <label class="etiket">Ne yapmak istiyorsunuz?</label>
                         <div style="display:flex; gap:15px; margin-top:8px; flex-wrap:wrap;">
                             <label><input type="checkbox" value="yatirim" class="p-hedef"> Yatırım</label>
                             <label><input type="checkbox" value="ihracat" class="p-hedef"> İhracat</label>
@@ -888,23 +890,23 @@
                     </div>
                     <div id="tarim-alanlari" style="grid-column: 1 / -1; display:none; gap:15px; grid-template-columns: repeat(2, 1fr);">
                         <div style="grid-column: 1 / -1;">
-                            <label style="font-size:13px; color:#666; font-weight:bold;">1) Tarımda ne yapıyorsunuz? — size en uygun destek ve bütçe önerisini bulmak için</label>
-                            <select id="p-tarim-kategori" data-degisim="onTarimKategoriDegisti" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                            <label class="etiket">1) Tarımda ne yapıyorsunuz? — size en uygun destek ve bütçe önerisini bulmak için</label>
+                            <select id="p-tarim-kategori" data-degisim="onTarimKategoriDegisti" class="girdi">
                                 <option value="">— Seçiniz —</option>
-                                <option value="hayvancilik">🐄 Hayvancılık (büyükbaş/küçükbaş/kanatlı/arıcılık)</option>
-                                <option value="sebze_meyve">🍅 Sebze/Meyve Yetiştiriciliği</option>
-                                <option value="tahil_baklagil">🌾 Tahıl/Baklagil (buğday, arpa, mercimek vb.)</option>
-                                <option value="organik">🌱 Organik Tarım</option>
-                                <option value="sera">🏡 Seracılık/Örtüaltı</option>
-                                <option value="sulama">💧 Sulama Sistemi Kurmak İstiyorum</option>
-                                <option value="makinelestirme">🚜 Makine/Ekipman Almak İstiyorum</option>
+                                <option value="hayvancilik">Hayvancılık (büyükbaş/küçükbaş/kanatlı/arıcılık)</option>
+                                <option value="sebze_meyve">Sebze/Meyve Yetiştiriciliği</option>
+                                <option value="tahil_baklagil">Tahıl/Baklagil (buğday, arpa, mercimek vb.)</option>
+                                <option value="organik">Organik Tarım</option>
+                                <option value="sera">Seracılık/Örtüaltı</option>
+                                <option value="sulama">Sulama Sistemi Kurmak İstiyorum</option>
+                                <option value="makinelestirme">Makine/Ekipman Almak İstiyorum</option>
                                 <option value="genel">Belirtmek İstemiyorum / Genel</option>
                             </select>
-                            <p style="font-size:12px; color:#999; margin-top:4px;">Bu seçim, size hangi tarım desteklerinin gerçekten uygun olduğunu (örn. hayvancılık desteği yalnızca hayvancılık seçenlere) ve bütçe önerinizin hangi sektör ortalamasıyla kıyaslanacağını belirler.</p>
+                            <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Bu seçim, size hangi tarım desteklerinin gerçekten uygun olduğunu (örn. hayvancılık desteği yalnızca hayvancılık seçenlere) ve bütçe önerinizin hangi sektör ortalamasıyla kıyaslanacağını belirler.</p>
                         </div>
                         <div style="grid-column: 1 / -1;">
-                            <label style="font-size:13px; color:#666; font-weight:bold;">2) Ürününüz nedir? — çilek mi, muz mu, buğday mı</label>
-                            <input type="text" id="p-urun" list="p-urun-liste" placeholder="Örn: çilek, muz, domates, buğday" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                            <label class="etiket">2) Ürününüz nedir? — çilek mi, muz mu, buğday mı</label>
+                            <input type="text" id="p-urun" list="p-urun-liste" placeholder="Örn: çilek, muz, domates, buğday" class="girdi">
                             <datalist id="p-urun-liste">
                                 <option value="çilek"><option value="muz"><option value="domates"><option value="biber">
                                 <option value="salatalık"><option value="patlıcan"><option value="elma"><option value="armut">
@@ -912,37 +914,37 @@
                                 <option value="mercimek"><option value="nohut"><option value="fındık"><option value="antep fıstığı">
                                 <option value="hayvancılık"><option value="süt"><option value="bal">
                             </datalist>
-                            <p style="font-size:12px; color:#999; margin-top:4px;">Girdiğiniz ürün, güncel hal/ihracat/TMO fiyat verilerini bulmak için kullanılır — listede yoksa yine de yazabilirsiniz.</p>
+                            <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Girdiğiniz ürün, güncel hal/ihracat/TMO fiyat verilerini bulmak için kullanılır — listede yoksa yine de yazabilirsiniz.</p>
                         </div>
                         <div>
-                            <label style="font-size:13px; color:#666;">Arazi Büyüklüğü (dekar)</label>
-                            <input type="number" id="p-arazi" min="0" step="any" inputmode="decimal" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                            <label class="etiket">Arazi Büyüklüğü (dekar)</label>
+                            <input type="number" id="p-arazi" min="0" step="any" inputmode="decimal" class="girdi">
                         </div>
                     </div>
                     <details class="profil-ayrinti">
                         <summary>Ayrıntılar (isteğe bağlı): NACE kodu, kuruluş tarihi, özel kitleler, giderler</summary>
                         <div class="profil-ayrinti-ic">
                     <div>
-                        <label style="font-size:13px; color:#666;">Faaliyet (NACE) Kodu</label>
-                        <input type="text" id="p-nace" maxlength="20" placeholder="örn. C.10.71, 55.10 veya sadece C" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
-                        <p style="font-size:12px; color:#999; margin-top:4px;">İsteğe bağlı. Girerseniz yalnızca sektörünüze uygun destekler gösterilir; Vergi levhanızdaki NACE kodunu yazabilirsiniz.</p>
+                        <label class="etiket">Faaliyet (NACE) Kodu</label>
+                        <input type="text" id="p-nace" maxlength="20" placeholder="örn. C.10.71, 55.10 veya sadece C" class="girdi">
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">İsteğe bağlı. Girerseniz yalnızca sektörünüze uygun destekler gösterilir; Vergi levhanızdaki NACE kodunu yazabilirsiniz.</p>
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">Kuruluş Tarihi</label>
-                        <input type="date" id="p-kurulus" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Kuruluş Tarihi</label>
+                        <input type="date" id="p-kurulus" class="girdi">
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">Teknoloji Hazırlık Seviyesi (TRL)</label>
-                        <select id="p-trl" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Teknoloji Hazırlık Seviyesi (TRL)</label>
+                        <select id="p-trl" class="girdi">
                             <option value="">Belirtmek istemiyorum / ilgili değil</option>
                             <option value="1">TRL 1-3: fikir / araştırma</option>
                             <option value="4">TRL 4-6: prototip / doğrulama</option>
                             <option value="7">TRL 7-9: ticarileşme / operasyon</option>
                         </select>
-                        <p style="font-size:12px; color:#999; margin-top:4px;">Ar-Ge/girişim projeleri için. Girişim modunda danışman HUKS ön skorunu bu alanlardan hesaplar.</p>
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Ar-Ge/girişim projeleri için. Girişim modunda danışman HUKS ön skorunu bu alanlardan hesaplar.</p>
                     </div>
                     <div style="grid-column: 1 / -1;">
-                        <label style="font-size:13px; color:#666;">İşletmenizi tanımlayan özellikler (isteğe bağlı)</label>
+                        <label class="etiket">İşletmenizi tanımlayan özellikler (isteğe bağlı)</label>
                         <div style="display:flex; gap:15px; margin-top:8px; flex-wrap:wrap;">
                             <label><input type="checkbox" value="kadin_girisimci" class="p-ozellik"> Kadın girişimci / kadınların yönettiği işletme</label>
                             <label><input type="checkbox" value="genc_girisimci" class="p-ozellik"> Genç girişimci</label>
@@ -953,60 +955,60 @@
                             <label><input type="checkbox" value="cay_ureticisi" class="p-ozellik"> Çay üreticisi / çay işleyen</label>
                             <label><input type="checkbox" value="kooperatif" class="p-ozellik"> Kooperatif</label>
                         </div>
-                        <p style="font-size:12px; color:#999; margin-top:4px;">Bazı destekler yalnızca belirli kitlelere (kadın/genç girişimci, savunma tedarikçisi vb.) verilir. Uygun olanları işaretlemezseniz bu destekler size gösterilmez.</p>
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Bazı destekler yalnızca belirli kitlelere (kadın/genç girişimci, savunma tedarikçisi vb.) verilir. Uygun olanları işaretlemezseniz bu destekler size gösterilmez.</p>
                     </div>
                     <div>
-                        <label for="p-kurucu-yasi" style="font-size:13px; color:#666;">İşletme sahibinin yaşı (isteğe bağlı)</label>
-                        <input type="number" id="p-kurucu-yasi" min="15" max="100" inputmode="numeric" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
-                        <p style="font-size:12px; color:#999; margin-top:4px;">Şirketse en az %50 hisseye sahip ortağın yaşı. Bazı krediler 29 ya da 35 yaşına kadar olanlara açıktır.</p>
+                        <label for="p-kurucu-yasi" class="etiket">İşletme sahibinin yaşı (isteğe bağlı)</label>
+                        <input type="number" id="p-kurucu-yasi" min="15" max="100" inputmode="numeric" class="girdi">
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Şirketse en az %50 hisseye sahip ortağın yaşı. Bazı krediler 29 ya da 35 yaşına kadar olanlara açıktır.</p>
                     </div>
                     <div>
-                        <label for="p-yatirim" style="font-size:13px; color:#666;">Planlanan yatırım tutarı, TL (isteğe bağlı)</label>
-                        <input type="number" id="p-yatirim" min="0" step="any" inputmode="decimal" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
-                        <p style="font-size:12px; color:#999; margin-top:4px;">Makine, tesis ya da bina yatırımı planlıyorsanız toplam tutar. Yatırım teşvik belgesi (9903) bölgenize göre asgari bir tutarın altındaki yatırıma verilmez.</p>
+                        <label for="p-yatirim" class="etiket">Planlanan yatırım tutarı, TL (isteğe bağlı)</label>
+                        <input type="number" id="p-yatirim" min="0" step="any" inputmode="decimal" class="girdi">
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Makine, tesis ya da bina yatırımı planlıyorsanız toplam tutar. Yatırım teşvik belgesi (9903) bölgenize göre asgari bir tutarın altındaki yatırıma verilmez.</p>
                     </div>
                     <div>
-                        <label for="p-ortaklik" style="font-size:13px; color:#666;">Başka bir şirkette ortaklığınız ya da şahıs işletmeniz var mı?</label>
-                        <select id="p-ortaklik" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label for="p-ortaklik" class="etiket">Başka bir şirkette ortaklığınız ya da şahıs işletmeniz var mı?</label>
+                        <select id="p-ortaklik" class="girdi">
                             <option value="">Belirtmek istemiyorum</option>
                             <option value="hayir">Hayır</option>
                             <option value="evet">Evet</option>
                         </select>
-                        <p style="font-size:12px; color:#999; margin-top:4px;">TÜBİTAK BiGG Yatırım (1812): hızlandırma programına kabul tarihinde bir sermaye şirketinin ya da şahıs işletmesinin ortağı olan kişi başvuramaz. Borsadaki hisseler ve kitle fonlamasıyla alınan paylar sayılmaz.</p>
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">TÜBİTAK BiGG Yatırım (1812): hızlandırma programına kabul tarihinde bir sermaye şirketinin ya da şahıs işletmesinin ortağı olan kişi başvuramaz. Borsadaki hisseler ve kitle fonlamasıyla alınan paylar sayılmaz.</p>
                     </div>
                     <div style="grid-column: 1 / -1;">
-                        <label style="font-size:13px; color:#666;">Sahip olduğunuz sertifikalar (isteğe bağlı)</label>
+                        <label class="etiket">Sahip olduğunuz sertifikalar (isteğe bağlı)</label>
                         <div style="display:flex; gap:15px; margin-top:8px; flex-wrap:wrap;">
                             <label><input type="checkbox" value="organik_sertifika" class="p-sertifika" data-degisim="sertifikaSecimi"> Organik ürün sertifikası (organik arıcılık dahil)</label>
                             <label><input type="checkbox" value="iyi_tarim_sertifikasi" class="p-sertifika" data-degisim="sertifikaSecimi"> İyi tarım uygulamaları sertifikası</label>
                             <label><input type="checkbox" value="hicbiri" class="p-sertifika" data-degisim="sertifikaSecimi"> Bunların hiçbiri yok</label>
                         </div>
-                        <p style="font-size:12px; color:#999; margin-top:4px;">Boş bırakırsanız sertifika isteyen destekler de gösterilir; "hiçbiri yok" derseniz organik tarım desteği gibi sertifika şartlı destekler gizlenir.</p>
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Boş bırakırsanız sertifika isteyen destekler de gösterilir; "hiçbiri yok" derseniz organik tarım desteği gibi sertifika şartlı destekler gizlenir.</p>
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">Aylık/Yıllık Stok Gideri (₺)</label>
-                        <input type="number" id="p-stok" min="0" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Aylık/Yıllık Stok Gideri (₺)</label>
+                        <input type="number" id="p-stok" min="0" class="girdi">
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#666;">Aylık/Yıllık Reklam Gideri (₺)</label>
-                        <input type="number" id="p-reklam" min="0" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
+                        <label class="etiket">Aylık/Yıllık Reklam Gideri (₺)</label>
+                        <input type="number" id="p-reklam" min="0" class="girdi">
                     </div>
                     <div style="grid-column: 1 / -1;">
-                        <label style="font-size:13px; color:#666;">Stok/Reklam Ayrımını Bilmiyorsanız: Toplam Yıllık Gider (₺)</label>
-                        <input type="number" id="p-toplam-gider" min="0" placeholder="Örn: 550000" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
-                        <p style="font-size:12px; color:#999; margin-top:4px;">Bu alanı doldurursanız, yukarıdaki Stok/Reklam gideri alanlarını boş bırakabilirsiniz.</p>
+                        <label class="etiket">Stok/Reklam Ayrımını Bilmiyorsanız: Toplam Yıllık Gider (₺)</label>
+                        <input type="number" id="p-toplam-gider" min="0" placeholder="Örn: 550000" class="girdi">
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Bu alanı doldurursanız, yukarıdaki Stok/Reklam gideri alanlarını boş bırakabilirsiniz.</p>
                     </div>
                     <div style="grid-column: 1 / -1;">
                         <label>
                             <input type="checkbox" id="p-ilk-yil">
                             İlk yıl / kuruluş yılı (arazi hazırlığı, sera, ekipman gibi tek seferlik giderler dahil)
                         </label>
-                        <p style="font-size:12px; color:#999; margin-top:4px;">İşaretlerseniz, bütçe önerisinde ilk yıl giderinizin sektör ortalamasından yüksek çıkabileceğine dair bir not eklenir.</p>
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">İşaretlerseniz, bütçe önerisinde ilk yıl giderinizin sektör ortalamasından yüksek çıkabileceğine dair bir not eklenir.</p>
                     </div>
                     <div id="ilk-yil-alani" style="grid-column: 1 / -1; display:none;">
-                        <label style="font-size:13px; color:#666;">İlk Yıl Kuruluş Gideriniz (₺) — arazi hazırlığı, sera, ekipman vb.</label>
-                        <input type="number" id="p-kurulus-gideri" min="0" placeholder="Örn: 150000" style="width:100%; padding:10px; border:2px solid #e0e0e0; border-radius:5px;">
-                        <p style="font-size:12px; color:#999; margin-top:4px;">Bu tutar, toplam gideriniz sektör ortalamasıyla kıyaslanırken düşülür — sadece düzenli işletme gideriniz karşılaştırılır.</p>
+                        <label class="etiket">İlk Yıl Kuruluş Gideriniz (₺) — arazi hazırlığı, sera, ekipman vb.</label>
+                        <input type="number" id="p-kurulus-gideri" min="0" placeholder="Örn: 150000" class="girdi">
+                        <p style="font-size:12px; color:#4F5D58; margin-top:4px;">Bu tutar, toplam gideriniz sektör ortalamasıyla kıyaslanırken düşülür — sadece düzenli işletme gideriniz karşılaştırılır.</p>
                     </div>
                         </div>
                     </details>
@@ -1060,7 +1062,11 @@
 
             <div class="search-section" id="eslesme-section">
                 <h2>Size Uygun Destekler</h2>
-                <div id="eslesme-ozet" style="margin-bottom:15px; font-weight:bold; color:#333;"></div>
+                <label class="anahtar" style="display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:14px; color:#4F5D58;">
+                    <input type="checkbox" id="kapali-goster" data-degisim="kapaliGosterDegistir">
+                    Kapalı programları da göster (şu an başvuru almıyor, ileride açılabilir)
+                </label>
+                <div id="eslesme-ozet" style="margin-bottom:15px; font-weight:bold; color:#15211D;"></div>
                 <div id="eslesme-results" class="results"></div>
             </div>
 
@@ -1170,9 +1176,8 @@
     </div>
 
     <script src="/static/js/panel.js"></script>
-    <footer style="flex:0 0 100%; width:100%; margin:0; padding:18px 16px 24px; text-align:center;
-                   font-size:13px; color:#fff; background:rgba(0,0,0,.35)">
-        <a href="/kvkk" style="color:#fff; text-decoration:underline">KVKK Aydınlatma Metni</a>
+    <footer class="panel-alt">
+        <a href="/kvkk">KVKK Aydınlatma Metni</a>
         <span style="margin:0 8px">·</span>
         <span>Bu uygulama muhasebe, hukuk veya yatırım danışmanlığı hizmeti vermez.</span>
     </footer>

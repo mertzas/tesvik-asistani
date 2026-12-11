@@ -4,375 +4,116 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Teşvik Asistanı - Size Özel Teşvik ve Bütçe Danışmanı</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .container {
-            display: flex;
-            width: 90%;
-            max-width: 1000px;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
-
-        .left-side {
-            flex: 1;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 50px 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .left-side h1 {
-            font-size: 36px;
-            margin-bottom: 20px;
-            line-height: 1.3;
-        }
-
-        .left-side p {
-            font-size: 16px;
-            margin-bottom: 30px;
-            opacity: 0.9;
-            line-height: 1.6;
-        }
-
-        .features {
-            list-style: none;
-        }
-
-        .features li {
-            margin: 15px 0;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .features li:before {
-            content: "✓";
-            font-weight: bold;
-            font-size: 18px;
-        }
-
-        .right-side {
-            flex: 1;
-            padding: 50px 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .form-container {
-            display: none;
-        }
-
-        .form-container.active {
-            display: block;
-        }
-
-        .form-container h2 {
-            font-size: 28px;
-            margin-bottom: 30px;
-            color: #333;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-            font-size: 14px;
-        }
-
-        .form-group input,
-        .form-group select {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 5px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .form-group input::placeholder {
-            color: #999;
-        }
-
-        .password-field {
-            position: relative;
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 15px;
-            top: 45px;
-            cursor: pointer;
-            color: #667eea;
-            font-weight: bold;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: transform 0.2s;
-            margin-top: 10px;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .toggle-form {
-            text-align: center;
-            margin-top: 20px;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .toggle-form button {
-            background: none;
-            border: none;
-            color: #667eea;
-            cursor: pointer;
-            font-weight: bold;
-            text-decoration: underline;
-            margin-left: 5px;
-        }
-
-        .error {
-            background: #fff3cd;
-            color: #856404;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            display: none;
-        }
-
-        .success {
-            background: #d4edda;
-            color: #155724;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            display: none;
-        }
-
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-left: 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .divider {
-            display: flex;
-            align-items: center;
-            margin: 30px 0;
-            gap: 15px;
-        }
-
-        .divider::before,
-        .divider::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: #e0e0e0;
-        }
-
-        .divider span {
-            color: #999;
-            font-size: 14px;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                flex-direction: column;
-                width: 95%;
-            }
-
-            .left-side {
-                padding: 40px 30px;
-            }
-
-            .left-side h1 {
-                font-size: 28px;
-            }
-
-            .right-side {
-                padding: 40px 30px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/static/css/tema.css">
 </head>
-<body>
-    <div class="container">
-        <!-- Left Side - Marketing -->
-        <div class="left-side">
-            <h1>🎯 Size Özel Devlet Teşviki + Bütçe Danışmanı</h1>
-            <p>İşletmenizin (çiftçi, imalatçı, ihracatçı fark etmeksizin) sektörünü ve rakamlarını girin; Teşvik Asistanı hem KOSGEB, TÜBİTAK, KGF, TKDK gibi kurumlardan alabileceğiniz destek tutarını hem de güncel TCMB/TÜİK verilerine göre stok ve reklam bütçenizi hesaplasın.</p>
+<body class="giris-sayfa">
+    <!-- Tanışma akışı (2026-12-12): karşılama → altı çoktan seçmeli soru → kayıtsız sonuç (POST /api/onizleme) → kayıt.
+         Betik: /static/js/giris.js. Mobil uygulamadaki app/tanisma.tsx ile aynı sorular ve aynı uç nokta. -->
+    <header class="giris-ust">
+        <a class="marka" href="/">
+            <svg viewBox="0 0 56 56" role="img" aria-label="Teşvik Asistanı"><rect width="56" height="56" rx="16" fill="#0F5C4A"/><path d="M17 37V25m11 12V17m11 20v-8" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M15 21l8-6 6 4 11-8" stroke="#CFE7DF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            Teşvik Asistanı
+        </a>
+        <button type="button" class="dugme duz" id="ust-dugme" data-tikla="gorunum" data-arg="giris">Giriş yap</button>
+    </header>
 
-            <ul class="features">
-                <li>Profilinize göre kişiselleştirilmiş teşvik eşleştirme</li>
-                <li>Tahmini toplam destek tutarı ve gerekçesi</li>
-                <li>TÜİK/TCMB verisiyle stok maliyeti önerisi</li>
-                <li>Sektöre özel reklam bütçesi aralığı</li>
-                <li>4+ kurumdan güncel teşvik verileri</li>
+    <main class="giris-ana">
+        <section class="gorunum aktif" id="g-karsilama" aria-labelledby="karsilama-baslik">
+            <h1 id="karsilama-baslik">Size açık devlet desteklerini bir dakikada bulalım</h1>
+            <p class="alt-metin">Altı kısa soru soracağız. Yanıtlarınıza göre hibe, kredi ve vergi desteklerini sıralarız.</p>
+            <ul class="vaatler">
+                <li><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Kayıt olmadan sonucu görürsünüz</li>
+                <li><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Her program resmî kaynağına bağlı</li>
+                <li><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Son başvuru tarihleri ve şartlar tek yerde</li>
             </ul>
+            <button type="button" class="dugme genis" data-tikla="basla">Başlayalım</button>
+            <p class="dipnot">Hesabınız var mı? <a href="#giris" data-tikla="gorunum" data-arg="giris">Giriş yapın</a></p>
+        </section>
 
-            <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.3);">
-                <p style="font-size: 12px; opacity: 0.8;">Başlangıçta ücretsiz. Teşvik eşleştirme ve bütçe önerisi PRO planda. Hiçbir kredi kartı gerekmeden başlayın.</p>
+        <section class="gorunum" id="g-soru" aria-live="polite">
+            <div class="ilerleme-ust">
+                <button type="button" class="geri-dugme" data-tikla="geri" aria-label="Geri"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <div class="ilerleme-cubuk" id="ilerleme-cubuk" role="progressbar" aria-valuemin="0" aria-valuemax="6"></div>
+                <span class="ilerleme-sayi" id="ilerleme-sayi"></span>
             </div>
-        </div>
+            <div>
+                <h2 id="soru-baslik" tabindex="-1"></h2>
+                <p class="soru-ipucu" id="soru-ipucu"></p>
+            </div>
+            <div id="soru-govde"></div>
+            <div class="error" id="soru-hata" role="alert"></div>
+            <button type="button" class="dugme genis" id="soru-devam" data-tikla="ileri">Devam</button>
+        </section>
 
-        <!-- Right Side - Forms -->
-        <div class="right-side">
-            <!-- Login Form -->
-            <div class="form-container active" id="login-form">
-                <h2>Giriş Yap</h2>
+        <section class="gorunum" id="g-sonuc" aria-live="polite">
+            <div id="sonuc-govde" class="gorunum aktif"></div>
+        </section>
 
-                <div class="error" id="login-error"></div>
-                <div class="success" id="login-success"></div>
-
+        <section class="gorunum" id="g-giris">
+            <div class="giris-kart">
+                <h2>Giriş yap</h2>
+                <div class="error" id="login-error" role="alert"></div>
+                <div class="success" id="login-success" role="status"></div>
                 <form data-gonder="handleLogin">
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" id="login-email" required placeholder="your@email.com">
+                    <div>
+                        <label class="etiket" for="login-email">E-posta</label>
+                        <input class="girdi" type="email" id="login-email" required autocomplete="email" placeholder="ornek@firma.com">
                     </div>
-
-                    <div class="form-group password-field">
-                        <label>Şifre</label>
-                        <input type="password" id="login-password" required placeholder="Şifrenizi girin">
-                        <span class="toggle-password" data-tikla="togglePassword" data-arg="login-password">👁</span>
+                    <div class="parola-alani">
+                        <label class="etiket" for="login-password">Şifre</label>
+                        <input class="girdi" type="password" id="login-password" required autocomplete="current-password">
+                        <button type="button" class="parola-goster" data-tikla="togglePassword" data-arg="login-password">Göster</button>
                     </div>
-
-                    <button type="submit" class="submit-btn" id="login-btn">
-                        Giriş Yap
-                    </button>
+                    <button type="submit" class="dugme genis" id="login-btn">Giriş yap</button>
                 </form>
-
-                <div class="toggle-form" style="margin-top: 12px;">
-                    <a href="/sifre-sifirla" style="color: #667eea; font-weight: bold;">Şifremi unuttum</a>
-                </div>
-
-                <div class="divider">
-                    <span>yeni hesabı mı?</span>
-                </div>
-
-                <button type="button" data-tikla="switchForm" data-arg="signup" style="width: 100%; padding: 12px; background: white; border: 2px solid #667eea; color: #667eea; border-radius: 5px; font-weight: bold; cursor: pointer;">
-                    Kaydol
-                </button>
+                <p class="dipnot"><a href="/sifre-sifirla">Şifremi unuttum</a></p>
+                <p class="dipnot">Hesabınız yok mu? <a href="#kayit" data-tikla="gorunum" data-arg="kayit">Ücretsiz hesap açın</a> ya da
+                    <a href="#" data-tikla="basla">önce size uygun destekleri görün</a>.</p>
             </div>
+        </section>
 
-            <!-- Signup Form -->
-            <div class="form-container" id="signup-form">
-                <h2>Kaydol</h2>
-
-                <div class="error" id="signup-error"></div>
-                <div class="success" id="signup-success"></div>
-
+        <section class="gorunum" id="g-kayit">
+            <div class="giris-kart">
+                <h2 id="kayit-baslik">Ücretsiz hesap açın</h2>
+                <p class="dipnot" id="kayit-alt">Yanıtlarınız profilinize aktarılır; aynı soruları yeniden yanıtlamazsınız.</p>
+                <div class="error" id="signup-error" role="alert"></div>
+                <div class="success" id="signup-success" role="status"></div>
                 <form data-gonder="handleSignup">
-                    <div class="form-group">
-                        <label>Ad Soyad</label>
-                        <input type="text" id="signup-name" required placeholder="Adınız soyadınız">
+                    <div>
+                        <label class="etiket" for="signup-name">Ad soyad</label>
+                        <input class="girdi" type="text" id="signup-name" required autocomplete="name">
                     </div>
-
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" id="signup-email" required placeholder="your@email.com">
+                    <div>
+                        <label class="etiket" for="signup-email">E-posta</label>
+                        <input class="girdi" type="email" id="signup-email" required autocomplete="email" placeholder="ornek@firma.com">
                     </div>
-
-                    <div class="form-group">
-                        <label>Şirket / Kuruluş Adı</label>
-                        <input type="text" id="signup-company" required placeholder="Şirketinizin adı">
+                    <div>
+                        <label class="etiket" for="signup-company">Şirket ya da kuruluş adı</label>
+                        <input class="girdi" type="text" id="signup-company" required autocomplete="organization">
                     </div>
-
-                    <div class="form-group password-field">
-                        <label>Şifre</label>
-                        <input type="password" id="signup-password" required placeholder="En az 8 karakter" minlength="8">
-                        <span class="toggle-password" data-tikla="togglePassword" data-arg="signup-password">👁</span>
+                    <div class="parola-alani">
+                        <label class="etiket" for="signup-password">Şifre (en az 8 karakter, bir rakam)</label>
+                        <input class="girdi" type="password" id="signup-password" required minlength="8" autocomplete="new-password">
+                        <button type="button" class="parola-goster" data-tikla="togglePassword" data-arg="signup-password">Göster</button>
                     </div>
-
-                    <div class="form-group password-field">
-                        <label>Şifre Tekrar</label>
-                        <input type="password" id="signup-password-confirm" required placeholder="Şifrenizi tekrar girin" minlength="8">
-                        <span class="toggle-password" data-tikla="togglePassword" data-arg="signup-password-confirm">👁</span>
+                    <div class="parola-alani">
+                        <label class="etiket" for="signup-password-confirm">Şifre tekrar</label>
+                        <input class="girdi" type="password" id="signup-password-confirm" required minlength="8" autocomplete="new-password">
+                        <button type="button" class="parola-goster" data-tikla="togglePassword" data-arg="signup-password-confirm">Göster</button>
                     </div>
-
-                    <button type="submit" class="submit-btn" id="signup-btn">
-                        Kaydol
-                    </button>
+                    <button type="submit" class="dugme genis" id="signup-btn">Hesap aç</button>
                 </form>
-
-                <div class="divider">
-                    <span>zaten hesabın var mı?</span>
-                </div>
-
-                <button type="button" data-tikla="switchForm" data-arg="login" style="width: 100%; padding: 12px; background: white; border: 2px solid #667eea; color: #667eea; border-radius: 5px; font-weight: bold; cursor: pointer;">
-                    Giriş Yap
-                </button>
+                <p class="dipnot">Başlangıç ücretsizdir; kredi kartı gerekmez. Zaten hesabınız var mı?
+                    <a href="#giris" data-tikla="gorunum" data-arg="giris">Giriş yapın</a></p>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
-    <script src="/static/js/giris.js"></script>
-    <footer style="margin:48px 16px 28px; text-align:center; font-size:13px;
-                   color:#6b7380; border-top:1px solid #e3e6ea; padding-top:18px">
-        <a href="/kvkk" style="color:#1a5fb4">KVKK Aydınlatma Metni</a>
+    <footer class="giris-alt">
+        <a href="/kvkk">KVKK Aydınlatma Metni</a>
         <span style="margin:0 8px">·</span>
         <span>Bu uygulama muhasebe, hukuk veya yatırım danışmanlığı hizmeti vermez.</span>
     </footer>
+    <script src="/static/js/giris.js"></script>
 </body>
 </html>

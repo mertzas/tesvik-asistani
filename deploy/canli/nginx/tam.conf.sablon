@@ -1,0 +1,95 @@
+# Rendered by kurulum.sh: __ALAN_ADI__ is replaced with the domain. Based on ../../../nginx.conf
+# (security headers come from the app; HSTS only here).
+user nginx;
+worker_processes 1;
+error_log /var/log/nginx/error.log warn;
+pid /var/run/nginx.pid;
+
+events { worker_connections 512; }
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log /var/log/nginx/access.log;
+    sendfile on;
+    tcp_nodelay on;
+    keepalive_timeout 65;
+    server_tokens off;
+    client_max_body_size 1M;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_types text/plain text/css text/javascript application/json application/javascript image/svg+xml;
+
+    limit_req_zone $binary_remote_addr zone=general:10m rate=10r/s;
+    limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;
+
+    map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+    upstream web { server web:8000; }
+
+    server {
+        listen 80;
+        server_name __ALAN_ADI__;
+        location /.well-known/acme-challenge/ { root /var/www/certbot; }
+        location / { return 301 https://$host$request_uri; }
+    }
+
+    # Unknown Host headers (scanners hitting the bare IP) get nothing.
+    server {
+        listen 80 default_server;
+        listen 443 ssl default_server;
+        ssl_certificate /etc/letsencrypt/live/__ALAN_ADI__/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/__ALAN_ADI__/privkey.pem;
+        return 444;
+    }
+
+    server {
+        listen 443 ssl;
+        http2 on;
+        server_name __ALAN_ADI__;
+
+        ssl_certificate /etc/letsencrypt/live/__ALAN_ADI__/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/__ALAN_ADI__/privkey.pem;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_prefer_server_ciphers off;
+        ssl_session_cache shared:SSL:5m;
+        ssl_session_timeout 1d;
+
+        add_header Strict-Transport-Security "max-age=31536000" always;
+
+        location /api/ {
+            limit_req zone=api burst=60 nodelay;
+            proxy_pass http://web;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            # /api/sor/akis is SSE; the advisor may take long when an external model is enabled.
+            proxy_buffering off;
+            proxy_read_timeout 300s;
+            proxy_send_timeout 300s;
+        }
+
+        location /health {
+            proxy_pass http://web/health;
+            proxy_set_header Host $host;
+            access_log off;
+        }
+
+        location / {
+            limit_req zone=general burst=50 nodelay;
+            proxy_pass http://web;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }
+}

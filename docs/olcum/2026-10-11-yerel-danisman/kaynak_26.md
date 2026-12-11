@@ -1,5 +1,5 @@
 PERSONA: {"sektor": "hizmet", "bolge": "Gaziantep", "calisan_sayisi": 5, "yillik_ciro": 4000000.0, "nace_kodu": "74.10", "sirket_turu": "limited", "hedefler": ["finansman", "dijital"], "ozellikler": ["kadin_girisimci"]}
-BUGÜN: 2026-10-13
+BUGÜN: 2026-10-27
 SORU: Kadın girişimci olarak hangi kredi ve destekleri alabilirim?
 ADAY (yanıtta yok) KAYIT 122: HALKBANK İLK ADIM KREDİSİ PROJESİ — KGF; aktif_mi=True; kriterler={"sektorler": ["genel"], "tutar_niteligi": "kredi_kefalet", "kurucu_yasi_max": 29}; tutar=İşletme kredisi: kefalet azami 800 bin TL, kredi 1 Milyon TL
 ============================================================

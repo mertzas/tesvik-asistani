@@ -30,6 +30,7 @@ email-validator==2.3.0
 
 stripe==15.3.0
 httpx==0.28.1
+anthropic==2.3.0  # yalniz basvuru taslagi (app/llm_saglayici LLM_SAGLAYICI=anthropic); httpx2'yi kendi getirir
 apscheduler==3.11.3
 requests==2.34.2
 beautifulsoup4==4.15.0

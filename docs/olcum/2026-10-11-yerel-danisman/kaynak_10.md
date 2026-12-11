@@ -1,5 +1,5 @@
 PERSONA: {"sektor": "imalat", "bolge": "Bursa", "calisan_sayisi": 400, "yillik_ciro": 2000000000.0, "nace_kodu": "29.10", "sirket_turu": "anonim", "hedefler": ["istihdam", "yatirim"]}
-BUGÜN: 2026-10-13
+BUGÜN: 2026-10-27
 SORU: KOSGEB İstihdamı Koruma Destek Programı 2026-2 döneminde büyük işletme için kredi üst limiti ve başvuru tarihleri nedir?
 ============================================================
 KAYIT 7
@@ -27,7 +27,7 @@ Durum notu: DURUM: Doğrulanmış, güncel/aktif program. Doğrulama: 2026-09-27
 - [kural] KOSGEB'e vadesi geçmiş borcun varsa ödeme talebinden önce ödemiş olmalısın | alıntı: vadesi geçmiş borcunun bulunmaması varsa eğer ödeme talebinden önce borcunu ödemiş olması gerekir | kaynak: https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9224/istihdami-koruma-destek-programi
 - [kural] Geri ödemesiz destek tutarı yalnızca vergi dairesi ve SGK prim borçlarının ödenmesinde kullanılabilir | alıntı: Program kapsamında sağlanan geri ödemesiz destek tutarları; yalnızca vergi dairesi ve SGK prim borçlarının ödenmesinde kullanılabilecek. | kaynak: https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9224/istihdami-koruma-destek-programi
 - [bilgi] KOBİ veya büyük işletme olması (ikisi de başvurabilir) | alıntı: Programa KOBİ ve büyük işletmeler başvuru yapabilir. | kaynak: https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9224/istihdami-koruma-destek-programi
-ÇAĞRI: {"id": 5, "ad": "2026-2 dönemi", "acilis": "2026-09-01", "kapanis": "2026-10-31", "on_kayit_son": null, "son_gun": "2026-10-31", "kaynak_url": "https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9224/istihdami-koruma-destek-programi", "dogrulama_tarihi": "2026-10-08", "notlar": "Bu dönemde yalnız Finansman Desteği kapsamında başvuru alınır.", "durum": "acik", "durum_metni": "Başvuruya açık", "kalan_gun": 18}
+ÇAĞRI: {"id": 5, "ad": "2026-2 dönemi", "acilis": "2026-09-01", "kapanis": "2026-10-31", "on_kayit_son": null, "son_gun": "2026-10-31", "kaynak_url": "https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9224/istihdami-koruma-destek-programi", "dogrulama_tarihi": "2026-10-08", "notlar": "Bu dönemde yalnız Finansman Desteği kapsamında başvuru alınır.", "durum": "acik", "durum_metni": "Başvuruya açık", "kalan_gun": 4}
 ÇAĞRI: {"id": 6, "ad": "2026-1 dönemi", "acilis": "2026-03-03", "kapanis": "2026-04-30", "on_kayit_son": null, "son_gun": "2026-04-30", "kaynak_url": "https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9224/istihdami-koruma-destek-programi", "dogrulama_tarihi": "2026-10-08", "notlar": null, "durum": "kapandi", "durum_metni": "Kapandı", "kalan_gun": null}
 ADAY (yanıtta yok) KAYIT 86: TOBB NEFES KREDİSİ 2026 DESTEK PROGRAMI — KGF; aktif_mi=True; kriterler={"sektorler": ["genel"], "tutar_niteligi": "kredi_kefalet"}; tutar=Azami kredi 3.000.000 TL, azami kefalet 2.400.000 TL (TOBB Nefes 2026)
 ADAY (yanıtta yok) KAYIT 154: KGF Genel Destek Programı — KGF; aktif_mi=True; kriterler={"sektorler": ["genel"], "tutar_niteligi": "kredi_kefalet"}; tutar=

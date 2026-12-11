@@ -517,7 +517,7 @@ async def extract_nace_scope(tesvik: Any, *, client: Any = None, model: str | No
 
     saglayici = llm_saglayici.saglayici()
     if client is None:
-        if not llm_saglayici.etkin_mi(saglayici):
+        if not llm_saglayici.etkin_mi(saglayici, "nace"):   # Anthropic bu kapsamda değil: kayıt metni de gitmez
             raise ExtractionError("Kendi sunucumuzda dil modeli yapılandırılmamış (LLM_SAGLAYICI=ozel_sunucu, "
                                   "LLM_BASE_URL iç ağ adresi, LLM_MODEL)")
         client = llm_saglayici.istemci(saglayici, eszamansiz=True)

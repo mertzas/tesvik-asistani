@@ -865,7 +865,7 @@ def _llm_cevap(query: str, matches: list[Tesvik], profil: dict | None,
                sistem_eki: str = "", bugun: date | None = None) -> str | None:
     """Dış dil modeliyle yanıt (app/llm_saglayici). Yapılandırma yoksa, çağrı başarısızsa ya da yanıt dayanak
     denetiminden geçmezse None döner; çağıran yerel danışmana düşer. Sebep her durumda günlüğe yazılır."""
-    if not llm_saglayici.etkin_mi():
+    if not llm_saglayici.etkin_mi(amac="danisman"):   # Anthropic taslak-kapsamlı: danışman ona gitmez
         return None
     bugun = bugun or date.today()
     baglam = _baglam_metni(matches, profil, notlar, elenen, bugun=bugun)
@@ -1023,7 +1023,8 @@ def _yerel(query: str, h: "Hazirlik", profil_kaydi, dis_servis: str | None = Non
 
 
 def _dis_servis_adi(llm_kullan: bool, h: "Hazirlik") -> str | None:
-    return llm_saglayici.saglayici().ad if (llm_kullan and h.matches and llm_saglayici.etkin_mi()) else None
+    return llm_saglayici.saglayici().ad if (llm_kullan and h.matches
+                                            and llm_saglayici.etkin_mi(amac="danisman")) else None
 
 
 def answer(query: str, profil: dict | None = None,
@@ -1067,7 +1068,7 @@ def answer_akis(query: str, profil: dict | None = None,
         yield "parca", BULUNAMADI_METNI
         return
     cevap = None
-    if llm_kullan and h.matches and llm_saglayici.etkin_mi():
+    if llm_kullan and h.matches and llm_saglayici.etkin_mi(amac="danisman"):
         from concurrent.futures import ThreadPoolExecutor
         from concurrent.futures import TimeoutError as BeklemeDoldu
         with ThreadPoolExecutor(max_workers=1) as havuz:

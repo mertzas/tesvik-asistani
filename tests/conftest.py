@@ -139,7 +139,11 @@ def _dis_llm_cagirma(monkeypatch, request):
 
     Gerçek API'ye çıkması gereken bir test `@pytest.mark.canli_llm` ile işaretlenir; bu fixture onu atlar.
     """
-    for ad in ("LLM_SAGLAYICI", "LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL", "LLM_YURTDISI", "LLM_KURUM", "LLM_ULKE"):
+    # app/models.py açılışta .env'i yüklediği için geliştiricinin gerçek anahtarları (Anthropic, Groq) ve dış servis
+    # açma ayarları (SORU_ANLAMA) her testten önce silinir; hiçbir test ağa çıkmaz.
+    for ad in ("LLM_SAGLAYICI", "LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL", "LLM_YURTDISI", "LLM_KURUM", "LLM_ULKE",
+               "ANTHROPIC_API_KEY", "SORU_ANLAMA", "GROQ_API_KEY", "SORU_ANLAMA_MODEL", "SORU_ANLAMA_YEDEK_MODEL",
+               "SENTRY_DSN"):
         monkeypatch.delenv(ad, raising=False)
     if request.node.get_closest_marker("canli_llm"):
         return

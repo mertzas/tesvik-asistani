@@ -2,9 +2,8 @@
 **Kısa cevap:**
 - Kısa hüküm: Ankara Kalkınma Ajansı'da profilinize engelsiz açık, parasal destek veren bir program görünmüyor, 1 program size ya da başvuruya kapalı.
 - **2026 Ankara Sosyal Girişimcilik Ekosistemi Kapasite Geliştirme Mali Destek Programı** (Ankara Kalkınma Ajansı)
-- Başvuru: TR51/26/ALT_SGE_Ö1 ve TR51/26/ALT_SGE_Ö2: başvuruya açık — yeni başvuru için son gün 16.10.2026 (3 gün kaldı).
+- Başvuru: TR51/26/ALT_SGE_Ö1 ve TR51/26/ALT_SGE_Ö2: kapandı (16.10.2026); sonraki dönem kayıtlarımızda yok, kurumdan takip edin.
 - Sizin için: **uygun değil** — başvuru sahibi türünüz (anonim şirket) şartta sayılmıyor — kayıttaki şart: “Öncelik 1 için uygun başvuru sahipleri: Kooperatifler, iktisadi işletmesi olan dernek ve vakıflar, sosyal işletmeler.”.
-- Dikkat (çağrı notu): Taahhütname son teslim: 23/10/2026 saat 17:00. Program 20 Temmuz 2026'da ilan edildi.
 
 ### 1. Şirket & Proje Uygunluk Özeti
 - Faaliyet: imalat (NACE 28.22)
@@ -22,7 +21,7 @@
 - **Kaynak:** https://ankaraka.org.tr/2026-ankara-sosyal-girisimcilik-ekosistemi-kapasite-gelistirme-mali-destek-programi
 
 **Size açık görünen alternatifler** (profilinize göre engel yok; şartları kartta değil, adıyla sorarak görün):
-- 1509 - TÜBİTAK Uluslararası Sanayi Ar-Ge Projeleri Destekleme Programı (TUBITAK): Destek oranı tek ortaklı: KOBİ %75 / büyük %60; çok ortaklı: KOBİ %60 / büyük %40 (bütçe üst limitleri çağrıda); Eureka Globalstars Japonya 2026 (uluslararası takvim): başvuruya açık — yeni başvuru için son gün 20.01.2027 (99 gün kaldı)
+- 1509 - TÜBİTAK Uluslararası Sanayi Ar-Ge Projeleri Destekleme Programı (TUBITAK): Destek oranı tek ortaklı: KOBİ %75 / büyük %60; çok ortaklı: KOBİ %60 / büyük %40 (bütçe üst limitleri çağrıda); Eureka Globalstars Japonya 2026 (uluslararası takvim): başvuruya açık — yeni başvuru için son gün 20.01.2027 (85 gün kaldı)
 
 ### 3. Darboğazlar ve Kritik Şartlar
 - **Engel:** başvuru sahibi türünüz (anonim şirket) şartta sayılmıyor — kayıttaki şart: “Öncelik 1 için uygun başvuru sahipleri: Kooperatifler, iktisadi işletmesi olan dernek ve vakıflar, sosyal işletmeler.”.

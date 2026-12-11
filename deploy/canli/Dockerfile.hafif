@@ -1,0 +1,19 @@
+# Light production image for the shared Rekortiv server (1 vCPU / 2 GB).
+# --only-binary: no compiler, no source builds -> small, predictable build memory; fails loudly if a wheel
+# is missing instead of silently pulling gcc. Runs as a non-root user.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONPATH=/app
+WORKDIR /app
+
+COPY requirements.prod.txt .
+RUN pip install --only-binary=:all: -r requirements.prod.txt
+
+RUN useradd --uid 10001 --create-home tesvik
+COPY . .
+RUN mkdir -p /app/data && chown -R tesvik:tesvik /app/data
+USER tesvik
+
+EXPOSE 8000
+# One worker: SQLite + in-process rate limiter + scheduler lock stay consistent.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips \"${TRUSTED_PROXIES}\""]

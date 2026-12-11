@@ -14,6 +14,11 @@ from app.sifreleme import SifreliMetin
 from pydantic_settings import BaseSettings
 
 PROJE_KOKU = Path(__file__).resolve().parent.parent
+# Proje kökündeki .env açılışta yüklenir (2026-10-27): os.getenv ile okunan ayarlar (SORU_ANLAMA, LLM_SAGLAYICI,
+# ANTHROPIC_API_KEY, SENTRY_DSN …) yalnız uvicorn --env-file verilince görünüyordu; önizleme/IDE başlatıcıları onu
+# geçirmiyor. override=False: Docker/compose'un geçirdiği ortam değişkenleri .env'i ezer, tersi olmaz.
+from dotenv import load_dotenv  # noqa: E402
+load_dotenv(PROJE_KOKU / ".env", override=False)
 
 
 def sqlite_url_mutlak(url: str) -> str:

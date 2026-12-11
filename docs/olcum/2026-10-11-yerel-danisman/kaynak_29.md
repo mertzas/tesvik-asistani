@@ -1,5 +1,5 @@
 PERSONA: null
-BUGÜN: 2026-10-13
+BUGÜN: 2026-10-27
 SORU: TKDK IPARD hibesi nedir, kimler başvurabilir?
 ============================================================
 KAYIT 243

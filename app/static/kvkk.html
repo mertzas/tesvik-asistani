@@ -196,16 +196,37 @@
         açtıysanız)</td>
     <td>Açık rıza (m.5/1) — varsayılan kapalı, istediğiniz an geri alınır (bölüm 4)</td>
   </tr>
+  <tr>
+    <td>Başvuru ön taslağının yazılması için program bilgisi, işletme profiliniz ve sihirbaz cevaplarınızın
+        Anthropic'e gönderilmesi (yalnız "Yapay zekâyla yaz" düğmesinde ve yalnız açtıysanız)</td>
+    <td>Açık rıza (m.5/1) — varsayılan kapalı, istediğiniz an geri alınır (bölüm 4)</td>
+  </tr>
 </table></div>
 
 <h2>4. Yurt Dışına Aktarım</h2>
 <div class="uyari">
-  <strong>Profiliniz ve işletme verileriniz hiçbir üçüncü taraf yapay zekâ servisine aktarılmaz.</strong> Danışman
-  yanıtları Teşvik Asistanı'nın yerel danışmanı tarafından, sunucumuzda yalnız veritabanındaki doğrulanmış teşvik
-  kayıtlarından üretilir. Anthropic, Google Gemini ve OpenAI 11.10.2026 itibarıyla kullanılmamaktadır ve yazılım bunlara
-  bağlanmayı reddeder; bu servisler için daha önce verilmiş rızalar geçersizdir. Tek istisna, yalnız sizin
-  açabileceğiniz <a href="#soru-anlama">soru anlama</a> özelliğidir: açarsanız sorunuzun maskelenmiş metni Groq'a
-  (ABD) gönderilir.
+  <strong>Danışman yanıtları için profiliniz ve işletme verileriniz hiçbir üçüncü taraf yapay zekâ servisine
+  aktarılmaz.</strong> Danışman yanıtları Teşvik Asistanı'nın yerel danışmanı tarafından, sunucumuzda yalnız
+  veritabanındaki doğrulanmış teşvik kayıtlarından üretilir. Google Gemini ve OpenAI kullanılmamaktadır ve yazılım bunlara
+  bağlanmayı reddeder; bu servisler için daha önce verilmiş rızalar geçersizdir. Yalnız sizin açabileceğiniz iki
+  istisna vardır: <a href="#soru-anlama">soru anlama</a> (sorunuzun maskelenmiş metni Groq'a, ABD) ve
+  <a href="#yapay-zeka-taslak">yapay zekâyla başvuru taslağı</a> (taslak bilgileri Anthropic'e, ABD).
+</div>
+
+<div class="uyari" id="yapay-zeka-taslak">
+  <strong>Yapay zekâyla başvuru taslağı (Anthropic) — varsayılan kapalı.</strong> Ayarlar bölümünden açarsanız,
+  Başvurularım'daki "Yapay zekâyla yaz" düğmesine bastığınızda seçtiğiniz programın kayıtlı bilgisi (ad, kurum, özet,
+  tutar/oran, şartlar, belgeler), işletme profiliniz (sektör, bölge, çalışan sayısı, yıllık ciro, NACE kodu, şirket
+  türü, hedefler; bağlıysa İKAS mağazanızın sipariş özeti) ve sihirbaza yazdığınız cevaplar (proje adı, özet, gerekçe,
+  faaliyetler, bütçe) <strong>Anthropic, PBC</strong> şirketine (<strong>ABD</strong>, api.anthropic.com) resmî API ile
+  gönderilir ve model taslak metnini yazar. <strong>Kullanıcı adınız, e-posta adresiniz, kuruluş unvanınız, parolanız,
+  İKAS müşteri verileriniz ve danışmana sorduğunuz sorular gönderilmez.</strong> Bu özellik yalnız taslak için
+  kullanılır; danışman yanıtları ve NACE kapsam çıkarımı sunucumuzda kalır. Anthropic'in ticari hizmet şartlarına göre
+  API ile gönderilen veri model eğitiminde kullanılmaz ve sınırlı süre sonra silinir; saklama süresi ve yurt dışına
+  aktarım güvencesi (KVKK m.9): <span class="doldur">DOLDURULACAK</span> (Anthropic ile veri işleme sözleşmesi ve hukuk
+  görüşü). Taslak, kayıtlarda olmayan tutar, oran, tarih ya da adres içermediği denetlendikten sonra gösterilir;
+  aksi hâlde gösterilmez. Kapatırsanız taslaklar yapay zekâsız şablonla hazırlanır; daha önce üretilmiş taslaklar
+  hesabınızda kalır ve silebilirsiniz.
 </div>
 
 <div class="uyari" id="soru-anlama">
@@ -295,9 +316,10 @@
   <li><strong>Soru anlamayı kapatma</strong> — varsayılan kapalıdır; açtıysanız Ayarlar'dan ya da
       <code>POST /api/organizations/soru-anlama</code>, <code>{"riza": false}</code> ile anında kapatılır; kapandıktan
       sonra sorularınız Groq'a gönderilmez</li>
-  <li><strong>Dil modelini kapatma</strong> — kendi sunucumuzdaki model varsayılan olarak kapalıdır; açtıysanız
-      uygulamadan anında kapatılabilir
-      (<code>POST /api/organizations/ai-riza</code>, <code>{"riza": false}</code>)</li>
+  <li><strong>Dil modelini kapatma</strong> — kendi sunucumuzdaki model ya da yapay zekâyla taslak (Anthropic)
+      varsayılan olarak kapalıdır; açtıysanız uygulamadan anında kapatılabilir
+      (<code>POST /api/organizations/ai-riza</code>, <code>{"riza": false}</code>); kapandıktan sonra hiçbir veri
+      Anthropic'e gönderilmez</li>
 </ul>
 <p>
   Başvurularınızı <span class="doldur">DOLDURULACAK</span> adresine

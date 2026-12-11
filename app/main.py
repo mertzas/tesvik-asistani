@@ -67,6 +67,7 @@ from app.basvuru_listesi import router as basvuru_listesi_router
 from app.basvuru_taslagi import kart_ozeti
 from app.cagrilar import program_cagrilari, router as cagrilar_router
 from app.ozet import router as ozet_router
+from app.onizleme import router as onizleme_router, sirala
 from app.hesap_belirtec import belirtec_uret, belirtec_tuket, SIFIRLAMA, DOGRULAMA
 from app.email import EmailService
 from app.schemas import SifreUnuttum, SifreSifirla, BelirtecGirdi
@@ -257,6 +258,7 @@ app.include_router(basvuru_listesi_router)
 app.include_router(cagrilar_router)
 app.include_router(ozet_router)
 app.include_router(hazirlik_router)
+app.include_router(onizleme_router)
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
@@ -534,10 +536,10 @@ def dogrulama_yeniden_gonder(arka_plan: BackgroundTasks, current_user: User = De
 # ============ MAIN API ENDPOINTS ============
 
 def _dis_model_kullanilir(org: Organization) -> bool:
-    """Kendi sunucumuzdaki dil modeli yalnız yapılandırılmışsa ve kuruluş vazgeçmediyse çağrılır
-    (app/llm_saglayici). Varsayılan yerel danışmanda dil modeli yoktur; hiçbir durumda veri üçüncü tarafa gitmez."""
+    """Danışman yanıtında dil modeli: yalnız danışman kapsamlı sağlayıcı (kendi sunucumuz) yapılandırılmışsa ve
+    kuruluş açtıysa (app/llm_saglayici). Anthropic taslak kapsamlıdır; danışman soruları ona hiç gitmez."""
     s = llm_saglayici.saglayici()
-    return llm_saglayici.etkin_mi(s) and llm_saglayici.riza_gecerli_mi(org, s)
+    return llm_saglayici.etkin_mi(s, "danisman") and llm_saglayici.riza_gecerli_mi(org, s)
 
 
 def _soru_etiketleri(db: Session, soru: str, user: User, org: Organization):
@@ -775,6 +777,7 @@ def get_financial_profile(
 @app.get("/api/eslesme", response_model=TesvikEslesmeResponse,
          dependencies=[Depends(org_hiz_siniri(20))])
 def tesvik_eslesme(
+    kapali_dahil: bool = SorguParam(False, description="Kapalı (artık başvuru alınmayan) programları da, sonda göster"),
     current_org: Organization = Depends(get_current_org),
     db: Session = Depends(get_db),
 ):
@@ -787,7 +790,13 @@ def tesvik_eslesme(
     if profil is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Önce finansal profil oluşturun (PUT /api/profil)")
 
-    sonuclar = esles(profil, db)
+    sonuclar = esles(profil, db, kapali_dahil=kapali_dahil)
+    # Same order as the onboarding preview (app/onizleme.sirala): programmes whose eligibility can't be judged from the
+    # profile (9903 "ŞARTLI") go after the rest, ties broken by applicability. Closed programmes stay at the end.
+    # 2026-12-01: the app showed "best match X" after onboarding and a 100M TL conditional programme on top of this list.
+    acik = [s for s in sonuclar if s.tesvik.aktif_mi is not False]
+    kapali = [s for s in sonuclar if s.tesvik.aktif_mi is False]
+    sonuclar = [s for s, _ in sirala(acik, (profil.sektor or "").lower())] + kapali
     tahmini_min, tahmini_max = toplam_tahmini_destek(sonuclar, profil)
     onizleme = current_org.plan == PlanType.FREE
     toplam = len(sonuclar)
@@ -945,12 +954,14 @@ def ai_riza_guncelle(
     current_org: Organization = Depends(get_current_org),
     db: Session = Depends(get_db),
 ):
-    """Kendi sunucumuzdaki dil modelini kullan / vazgeç.
+    """Yapılandırılmış dil modelini kuruluş için aç / kapat.
 
-    Model (LLM_SAGLAYICI=ozel_sunucu) iç ağımızda çalışır ve veri üçüncü tarafa ya da yurt dışına aktarılmaz; yine de
-    kuruluş bazında varsayılan KAPALIDIR, kullanıcı açıkça açar ve istediği an kapatır. Tercih sağlayıcıdan ve sunucu
-    adresinden bağımsız saklanır (llm_saglayici.KULLANIM_KAYDI). Model yapılandırılmamışsa açma isteği 409 döner.
-    Eski sürümlerden kalan yurt dışı rıza kayıtları her çağrıda temizlenir; soru anlama (Groq) rızası ayrı bir
+    Kendi sunucumuzdaki model (LLM_SAGLAYICI=ozel_sunucu) iç ağımızda çalışır; Anthropic (LLM_SAGLAYICI=anthropic)
+    yalnız başvuru taslağı kapsamındadır ve açılırsa taslak üretirken program bilgisi, işletme profili ve sihirbaz
+    cevapları Anthropic'e (ABD) gider — danışman yanıtı yerelde kalır. Her ikisi de kuruluş bazında varsayılan
+    KAPALIDIR, kullanıcı açıkça açar ve istediği an kapatır. Tercih sağlayıcıya özel saklanır
+    (llm_saglayici.kullanim_kaydi): sağlayıcı değişirse eski kabul geçmez. Model yapılandırılmamışsa açma isteği 409
+    döner. Eski sürümlerden kalan yurt dışı rıza kayıtları her çağrıda temizlenir; soru anlama (Groq) rızası ayrı bir
     tercihtir ve korunur (/api/organizations/soru-anlama).
     """
     saglayici = llm_saglayici.saglayici()
@@ -961,11 +972,18 @@ def ai_riza_guncelle(
                                    "hiçbir veri dışarı aktarılmaz.")
     if not soru_anlama.riza_gecerli_mi(current_org):
         current_org.ai_yurtdisi_riza, current_org.ai_riza_tarihi = False, None
-    current_org.ai_riza_saglayici = llm_saglayici.KULLANIM_KAYDI if request.riza else None
+    current_org.ai_riza_saglayici = llm_saglayici.kullanim_kaydi(saglayici) if request.riza else None
     db.commit()
-    if request.riza:
+    if request.riza and saglayici.ucuncu_taraf:
+        mesaj = (f"{saglayici.ad} açıldı. Yalnız 'Yapay zekâyla yaz' ile başvuru taslağı üretirken program bilgisi, "
+                 f"işletme profiliniz ve sihirbaz cevaplarınız {saglayici.kurum} ({saglayici.ulke}) şirketine "
+                 "gönderilir; danışman yanıtlarınız ve diğer işlemler sunucumuzda kalır. İstediğiniz zaman "
+                 "kapatabilirsiniz.")
+    elif request.riza:
         mesaj = (f"{saglayici.ad} açıldı; model hizmet sağlayıcının kendi sunucusunda çalışır, verileriniz üçüncü "
                  "taraf bir yapay zekâ servisine gitmez. İstediğiniz zaman kapatabilirsiniz.")
+    elif etkin and saglayici.ucuncu_taraf:
+        mesaj = f"Kapattınız; başvuru taslakları {saglayici.ad} ile yazılmayacak, şablon taslağı kullanılır."
     elif etkin:
         mesaj = f"Kapattınız; sorularınız {saglayici.ad} ile işlenmeyecek, yanıtlar yerel danışmandan gelecek."
     else:

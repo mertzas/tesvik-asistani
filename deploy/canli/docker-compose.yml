@@ -1,0 +1,78 @@
+# Single small server (1 GB) deployment: SQLite + one uvicorn worker + nginx + Let's Encrypt.
+#
+# Why not ../../docker-compose.prod.yml: that file (Postgres + Redis + 2 workers) was never run live and
+# would need a SQLite→Postgres migration of the curated data. With one worker the in-process rate-limit
+# counters and the scheduler lock are exact, so Redis is not needed. Database: 6 MB, read-mostly.
+#
+# Layout on the server (/opt/tesvik):
+#   kod/            application source (build context, uploaded by paketle.py)
+#   canli/          this directory: docker-compose.yml, nginx/*.conf, .env, scripts
+#   canli/veri/     -> /app/data   (tesvikler.db + cagri_kesif state)       persistent
+#   canli/yedek/    daily SQLite backups (yedek.sh, 14 days)                 persistent
+#   canli/letsencrypt, canli/certbot-www                                    certificates
+#
+# Usage: see kurulum.sh (first install) and README.md (updates).
+
+services:
+  web:
+    build:
+      context: ../kod
+      dockerfile: Dockerfile.prod
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/tesvikler.db
+      TRUSTED_PROXIES: 10.231.57.10
+      SCHEDULER_LOCK_FILE: /app/data/.scheduler.lock
+      ENVIRONMENT: production
+      PYTHONPATH: /app  # alembic env.py imports the "app" package
+    # One worker: SQLite writer + in-process rate limiter + scheduler stay consistent.
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 10.231.57.10"]
+    volumes:
+      - ./veri:/app/data
+    expose:
+      - "8000"
+    mem_limit: 450m
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=5).status==200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/aktif.conf:/etc/nginx/nginx.conf:ro
+      - ./letsencrypt:/etc/letsencrypt:ro
+      - ./certbot-www:/var/www/certbot:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      default:
+        ipv4_address: 10.231.57.10
+    depends_on:
+      - web
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    restart: unless-stopped
+
+  # Not a long-running service: invoked by kurulum.sh and the renewal cron with
+  # `docker compose run --rm certbot ...` (entrypoint is certbot itself, arguments are honoured).
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["araclar"]
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt
+      - ./certbot-www:/var/www/certbot
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.231.57.0/24

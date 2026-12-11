@@ -1,13 +1,17 @@
-"""Başvuru ön taslağı (2026-10-08): seçilen teşvik için kullanıcının profilinden, dış dil modeliyle düzenlenebilir
-bir başvuru metni taslağı üretir (2026-10-11'den beri kendi sunucumuzdaki model, app/llm_saglayici; üçüncü taraf
-yapay zekâ servisi kullanılmaz). Evrak hazırlama desteğinin ikinci adımı (ilki: app/basvuru_listesi.py).
+"""Başvuru ön taslağı (2026-10-08): seçilen teşvik için kullanıcının profilinden, dil modeliyle düzenlenebilir bir
+başvuru metni taslağı üretir (app/llm_saglayici: kendi sunucumuzdaki model ya da, kuruluş açtıysa, Anthropic —
+2026-10-27'den beri yalnız bu amaçla). Evrak hazırlama desteğinin ikinci adımı (ilki: app/basvuru_listesi.py).
+
+Resmî form şablonu olan programda (app/form_sablonlari.py: TÜBİTAK 1501/1507 AGY100, KOSGEB Kapasite Geliştirme)
+taslak formun KENDİ bölümlerine göre yazılır (A.3, B.1 … / 2.11 … 2.20); şablonu olmayanda beş genel başlık.
+Sihirbaz cevapları (proje adı, özet, gerekçe, faaliyetler, bütçe) bağlama girer; model bunları kullanır.
 
 Sınırlar (bilerek):
   - Resmi başvuru formu DEĞİLDİR; kurumun güncel formuna aktarılacak metin taslağıdır. Bu, metnin başında yazar.
   - Model yalnızca verilen bilgiyi kullanır; bilinmeyen her şey "[DOLDURUN: ...]" olarak bırakılır, rakam uydurulmaz.
   - "Hazırlanacak belgeler ve şartlar" bölümü modelden DEĞİL, kontrol listesinden (kaydın kendi alanlarından) eklenir.
-  - Profil yalnız kendi sunucumuzdaki modele (iç ağ) gider; kuruluş vazgeçtiyse çağrılmaz
-    (llm_saglayici.riza_gecerli_mi); çağıran uç nokta denetler.
+  - Profil yalnız kuruluşun açtığı sağlayıcıya gider (kendi sunucumuz ya da Anthropic; llm_saglayici.riza_gecerli_mi);
+    çağıran uç nokta denetler. Danışman yanıtı bu modülden geçmez.
   - Modelin metni app/dayanak.py ile denetlenir: bağlamda olmayan tutar/oran/tarih/URL varsa taslak verilmez.
 
 Maliyet: tek çağrı; girdi ~2-3 bin, çıktı en çok TASLAK_MAX_TOKENS token. Kuruluş başına günlük sınır uç noktada.
@@ -20,6 +24,7 @@ import logging
 import sys
 
 from app import dayanak, llm_saglayici
+from app.form_sablonlari import form as resmi_form
 from app.models import Tesvik
 
 logger = logging.getLogger(__name__)
@@ -30,21 +35,36 @@ BASLIK_NOTU = ("> **Ön taslak — resmi başvuru formu değildir.** Bu metni ku
 BOLUMLER = ("1. İşletme tanıtımı", "2. Projenin amacı ve gerekçesi", "3. Yapılacak faaliyetler ve takvim",
             "4. Tahmini bütçe kalemleri", "5. Beklenen çıktılar ve etkiler")
 
-SISTEM = f"""Sen Türk devlet teşviklerine başvuru hazırlayan KOBİ'lere yardım eden bir başvuru yazımı asistanısın.
+def sistem_istemi(bolumler: tuple[str, ...] | list[str], form_adi: str | None = None) -> str:
+    """Sistem istemi: başlıklar resmî formun bölümleri (form_adi verilirse) ya da beş genel başlık."""
+    basliklar = chr(10).join("  ## " + b for b in bolumler)
+    form_kurali = (f"- Başlıklar {form_adi} formunun kendi bölümleridir; her bölüme formun istediği içeriği yaz "
+                   "(BAĞLAM'daki 'ne yazılmalı' açıklaması). Tablo isteyen bölümde tabloyu Markdown ile kur, "
+                   "hücreleri bağlamda yoksa [DOLDURUN] bırak."
+                   if form_adi else "- Resmi form alan adlarını bilmiyorsun; genel başlıklar kullan.")
+    uzunluk = "900-1600" if form_adi else "500-900"
+    return f"""Sen Türk devlet teşviklerine başvuru hazırlayan KOBİ'lere yardım eden bir başvuru yazımı asistanısın.
 Görevin: verilen teşvik programı ve işletme profili için Türkçe, düzenlenebilir bir başvuru metni ÖN TASLAĞI yazmak.
 
 Kurallar:
 - Yalnızca BAĞLAM'daki bilgileri kullan. Bağlamda olmayan rakam, tarih, unvan, kişi adı, ürün, müşteri, ciro
   büyümesi, istihdam sayısı UYDURMA. Bilinmeyen her şeyi "[DOLDURUN: ne yazılmalı]" olarak bırak.
+- Sihirbaz cevapları kullanıcının kendi beyanıdır: proje adı, özet, gerekçe, faaliyet ve bütçe kalemlerini oradan al.
+- Hiçbir hesap yapma: toplam, oran, yüzde ya da destek tutarı yalnız bağlamda "hesaplandı" diye verildiyse aynen
+  kullanılır; verilmediyse o yer [DOLDURUN] kalır.
 - Programın uygunluğunu garanti etme; "uygundur" yerine "şartları karşıladığını belirtin/teyit edin" gibi yaz.
-- Resmi form alan adlarını bilmiyorsun; genel başlıklar kullan.
+{form_kurali}
 - Çıktı yalnızca Markdown olsun ve tam olarak şu başlıkları bu sırayla içersin (## ile):
-{chr(10).join('  ## ' + b for b in BOLUMLER)}
-- Bütçe bölümünde tutar varsa yalnızca bağlamdaki program tavanı/oranı ile sınırla; kalem tutarlarını [DOLDURUN] bırak.
+{basliklar}
+- Bütçe bölümünde tutar varsa yalnızca bağlamdaki program tavanı/oranı ve sihirbaz bütçesiyle sınırla; bilinmeyen
+  kalem tutarlarını [DOLDURUN] bırak.
 - Profilde İKAS mağaza verisi (sipariş sayısı, ciro, yurt dışı teslimat) varsa işletme tanıtımında ve ihracat
   göstergelerinde kullan; kaynağını "e-ticaret mağaza kayıtlarına göre" diye belirt ve resmi belgeyle (fatura,
   gümrük beyannamesi/ETGB) teyit edilmesi gerektiğini yaz. Döviz tutarlarını TL'ye çevirme.
-- Toplam uzunluk 500-900 kelime. Giriş/kapanış cümlesi, kendinden söz etme yok."""
+- Toplam uzunluk {uzunluk} kelime. Giriş/kapanış cümlesi, kendinden söz etme yok."""
+
+
+SISTEM = sistem_istemi(BOLUMLER)
 
 
 def _liste(deger) -> list[str]:
@@ -85,8 +105,85 @@ def kart_ozeti(ozet: str | None, sinir: int = 320) -> str:
     return _kisalt(_temiz_ozet(ozet), sinir)
 
 
-def baglam(t: Tesvik, profil: dict) -> str:
+_PARA_ALANI = ("ciro", "tutar", "satış", "satis", "toplam", "hasılat", "hasilat")
+
+
+def _deger_metni(anahtar: str, deger) -> str:
+    """Para alanları dayanak denetiminin tanıdığı biçimde ("14.500.000 TL"): model tutarı ayraçla yazınca bağlamdaki
+    ham sayıyla eşleşmiyordu (canlı deneme 2026-10-27: ciro ve bütçe kalemleri 'bağlamda yok' sayıldı)."""
+    from app.sablon_taslak import _tl
+    if isinstance(deger, (int, float)) and not isinstance(deger, bool) and any(x in anahtar.lower() for x in _PARA_ALANI):
+        return _tl(deger)
+    return str(deger)
+
+
+def _butce_satirlari(t: Tesvik | None, cevaplar: dict) -> list[str]:
+    """Bütçe kalemleri TL biçiminde + toplam ve (oran seçildiyse) talep edilebilecek destek KODDA hesaplanır; model
+    hesap yapmaz (canlı deneme 2026-10-27: model toplamı ve %60 ile desteği kendi hesapladı, oran yanlıştı ve
+    dayanak denetimi taslağı attı). Şablon taslağıyla aynı kural: oran kayıttaki seçeneklerden, üst limit kayıttan."""
+    from app.sablon_taslak import _tl, oran_secenekleri
+    kalemler = []
+    for k in cevaplar.get("butce") or []:
+        if not isinstance(k, dict):
+            continue
+        try:
+            tutar = float(k.get("tutar") or 0)
+        except (TypeError, ValueError):
+            continue
+        if (k.get("kalem") or "").strip() and tutar > 0:
+            kalemler.append((k["kalem"].strip(), tutar))
+    if not kalemler:
+        return []
+    satir = [f"- bütçe kalemi: {ad} — {_tl(x)}" for ad, x in kalemler]
+    toplam = sum(x for _, x in kalemler)
+    satir.append(f"- bütçe toplamı (hesaplandı): {_tl(toplam)}")
+    oran = cevaplar.get("destek_orani")
+    oranlar = oran_secenekleri(t) if t is not None else []
+    if oran is not None and float(oran) in oranlar:
+        destek = toplam * float(oran) / 100
+        limit = getattr(t, "tutari_max", None)
+        if limit and destek > limit:
+            satir.append(f"- talep edilebilecek destek (hesaplandı, %{float(oran):g} ile, kayıttaki üst limit "
+                         f"{_tl(limit)} ile sınırlandı): {_tl(limit)}")
+        else:
+            satir.append(f"- talep edilebilecek destek (hesaplandı, {_tl(toplam)} × %{float(oran):g}): {_tl(destek)}")
+    else:
+        satir.append("- talep edilebilecek destek: hesaplanmadı (destek oranı seçilmedi); taslakta [DOLDURUN] bırak")
+    return satir
+
+
+def _cevap_satirlari(cevaplar: dict | None, t: Tesvik | None = None) -> list[str]:
+    """Sihirbaz cevapları (app/sablon_taslak.sorular biçimi) bağlam satırları olarak; boşlar atlanır, para alanları
+    TL biçiminde, bütçe toplamı ve destek tutarı hesaplanmış olarak."""
+    if not cevaplar:
+        return []
+    if hasattr(cevaplar, "model_dump"):   # uç noktanın Pydantic modeli (TaslakCevaplari) ya da saklı JSON sözlüğü
+        cevaplar = cevaplar.model_dump(exclude_none=True)
+    satir = _butce_satirlari(t, cevaplar)
+    for anahtar, deger in cevaplar.items():
+        if deger in (None, "", [], {}) or anahtar in ("butce", "destek_orani"):
+            continue
+        if isinstance(deger, dict):
+            satir += [f"- {anahtar} / {k}: {_deger_metni(k, v)}" for k, v in deger.items() if v not in (None, "", [], {})]
+        elif isinstance(deger, list):
+            for x in deger:
+                if isinstance(x, dict):
+                    satir.append("- " + anahtar + ": " + "; ".join(f"{k}: {_deger_metni(k, v)}" for k, v in x.items()
+                                                                   if v not in (None, "", [], {})))
+                elif x not in (None, ""):
+                    satir.append(f"- {anahtar}: {x}")
+        else:
+            satir.append(f"- {anahtar}: {_deger_metni(anahtar, deger)}")
+    return satir
+
+
+def baglam(t: Tesvik, profil: dict, form: dict | None = None, cevaplar: dict | None = None) -> str:
     satirlar = [f"PROGRAM: {t.baslik} ({t.kurum})"]
+    if form:
+        satirlar.append(f"FORM: {form['ad']}\nFORM BÖLÜMLERİ (başlık — ne yazılmalı):")
+        satirlar += [f"- {b} — {i}" for _, b, i in form["bolumler"]]
+        if form.get("tablolar"):
+            satirlar.append("Formda ayrıca doldurulacak tablolar: " + "; ".join(form["tablolar"]))
     for etiket, deger in (("Özet", _temiz_ozet(t.ozet)), ("Tutar/oran", t.tesvil_tutari),
                           ("Hesaplama", t.tutari_hesaplama_formulu), ("Başvuru yeri", t.basvuru_yeri),
                           ("Başvuru dönemi", t.basvuru_suresi), ("Destek süresi", t.destek_verilme_suresi)):
@@ -95,8 +192,11 @@ def baglam(t: Tesvik, profil: dict) -> str:
     for etiket, deger in (("Şartlar", t.basvuru_sartlari), ("Gerekli belgeler", t.gerekli_belgeler)):
         if _liste(deger):
             satirlar.append(f"{etiket}: " + _kisalt("; ".join(_liste(deger)), 1200))
-    profil_satirlari = [f"- {k}: {v}" for k, v in profil.items() if v not in (None, "", [], {})]
+    profil_satirlari = [f"- {k}: {_deger_metni(k, v)}" for k, v in profil.items() if v not in (None, "", [], {})]
     satirlar.append("İŞLETME PROFİLİ:\n" + ("\n".join(profil_satirlari) or "(profil alanları boş)"))
+    cevap_satirlari = _cevap_satirlari(cevaplar, t)
+    if cevap_satirlari:
+        satirlar.append("SİHİRBAZ CEVAPLARI (kullanıcının beyanı):\n" + "\n".join(cevap_satirlari))
     return "\n".join(satirlar)
 
 
@@ -123,18 +223,20 @@ def _llm_istek(sistem: str, kullanici: str) -> tuple[str, dict]:
     return llm_saglayici.tamamla(sistem, kullanici, max_tokens=TASLAK_MAX_TOKENS)
 
 
-def uret(t: Tesvik, profil: dict, maddeler: list[dict]) -> tuple[str, dict]:
-    if not llm_saglayici.etkin_mi():
+def uret(t: Tesvik, profil: dict, maddeler: list[dict], cevaplar: dict | None = None) -> tuple[str, dict]:
+    if not llm_saglayici.etkin_mi(amac="taslak"):
         raise TaslakHatasi("Yapay zekâ servisi bu sunucuda yapılandırılmamış; şablon taslağını kullanın.")
-    kullanici = f"BAĞLAM:\n{baglam(t, profil)}\n\nBu program için başvuru ön taslağını yaz."
+    form = resmi_form(t.id)
+    sistem = sistem_istemi([b for _, b, _ in form["bolumler"]], form["ad"]) if form else SISTEM
+    kullanici = f"BAĞLAM:\n{baglam(t, profil, form, cevaplar)}\n\nBu program için başvuru ön taslağını yaz."
     try:
-        metin, kullanim = _llm_istek(SISTEM, kullanici)
+        metin, kullanim = _llm_istek(sistem, kullanici)
     except Exception as e:  # ağ, kota, anahtar, zaman aşımı, kesik yanıt
         logger.warning("Taslak üretilemedi (tesvik=%s): %s: %s", t.id, type(e).__name__, e)
         raise TaslakHatasi("Taslak şu anda üretilemedi; birkaç dakika sonra tekrar deneyin.") from e
     if not metin:
         raise TaslakHatasi("Yapay zekâ boş yanıt döndürdü; tekrar deneyin.")
-    sorunlar = dayanak.denetle(metin, kullanici + "\n" + SISTEM)
+    sorunlar = dayanak.denetle(metin, kullanici + "\n" + sistem)
     if sorunlar:
         logger.warning("Taslak dayanak denetiminden geçmedi (tesvik=%s): %s", t.id, "; ".join(sorunlar[:5]))
         raise TaslakHatasi("Yapay zekâ taslağı kayıtlarda olmayan bilgi içerdiği için gösterilmedi; şablon taslağını "
@@ -166,6 +268,24 @@ def _self_test() -> int:
          .endswith("burada. […]")),
         ("yalnız menü olan özet kartta boş", kart_ozeti("Girişimci Destek Programı\nKapasite Geliştirme Destek Programı") == ""),
         ("kart özeti sınırı aşmaz", len(kart_ozeti("Bu program işletmelerin ihracat kapasitesini artırır. " * 20)) <= 324),
+        ("resmî form bölümleri sistem istemine girer",
+         "## A.3 Proje Kısa Tanıtımı" in sistem_istemi([b for _, b, _ in resmi_form(34)["bolumler"]], "AGY100")
+         and "formunun kendi bölümleridir" in sistem_istemi(["x"], "F") and "genel başlıklar" in SISTEM),
+        ("sihirbaz cevapları bağlama girer, boşlar atlanır",
+         "SİHİRBAZ CEVAPLARI" in baglam(t, {}, None, {"proje_adi": "Glutensiz hat", "gerekce": {"ihtiyac": "", "neden": "x"},
+                                                       "butce": [{"aciklama": "fırın", "tutar": 250000}], "bos": ""})
+         and "- gerekce / neden: x" in baglam(t, {}, None, {"gerekce": {"ihtiyac": "", "neden": "x"}})
+         and "ihtiyac" not in baglam(t, {}, None, {"gerekce": {"ihtiyac": ""}})
+         and "- bütçe kalemi: fırın — 250.000 TL" in baglam(t, {}, None, {"butce": [{"kalem": "fırın", "tutar": 250000}]})),
+        ("bütçe toplamı ve destek kodda hesaplanır, para alanları TL biçiminde",
+         "- bütçe toplamı (hesaplandı): 2.120.000 TL" in baglam(t, {"yıllık ciro": 14500000}, None,
+                                                                 {"butce": [{"kalem": "a", "tutar": 320000},
+                                                                            {"kalem": "b", "tutar": 1800000}]})
+         and "- yıllık ciro: 14.500.000 TL" in baglam(t, {"yıllık ciro": 14500000})
+         and "hesaplanmadı" in baglam(t, {}, None, {"butce": [{"kalem": "a", "tutar": 1}]})),
+        ("form bağlamı bölüm açıklamalarını ve tabloları sayar",
+         "FORM BÖLÜMLERİ" in baglam(t, {}, resmi_form(8)) and "2.3 Proje konusu ürüne" in baglam(t, {}, resmi_form(8))
+         and "FORM" not in baglam(t, {})),
     ]
     for ad, ok in kontroller:
         print(f"  {'OK ' if ok else 'HATA'} {ad}")

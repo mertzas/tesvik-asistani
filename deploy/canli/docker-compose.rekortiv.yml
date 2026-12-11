@@ -1,0 +1,46 @@
+# Teşvik Asistanı on the shared Rekortiv server (root@104.248.37.160).
+#
+# - Own compose project ("tesvik"), no published ports. Joins Rekortiv's network so Rekortiv's nginx
+#   (sportfolio-nginx-1) reaches it as http://tesvik-web:8000 via deploy/nginx/conf.d/zz-tesvik.conf.
+# - Hard resource caps: if Teşvik misbehaves only this container is OOM-killed, Rekortiv keeps its memory.
+# - TRUSTED_PROXIES = Rekortiv network subnet: only containers on that network can reach this port.
+name: tesvik
+
+services:
+  web:
+    build:
+      context: ../kod
+      dockerfile: Dockerfile.canli
+    image: tesvik-web:canli
+    container_name: tesvik-web
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/tesvikler.db
+      TRUSTED_PROXIES: 172.18.0.0/16
+      SCHEDULER_LOCK_FILE: /app/data/.scheduler.lock
+      ENVIRONMENT: production
+      PYTHONPATH: /app  # alembic env.py imports the "app" package
+    volumes:
+      - ./veri:/app/data
+    networks:
+      rekortiv:
+        aliases: [tesvik-web]
+    mem_limit: 280m
+    memswap_limit: 400m
+    cpus: 0.5
+    pids_limit: 100
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=5).status==200 else 1)\""]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    restart: unless-stopped
+
+networks:
+  rekortiv:
+    external: true
+    name: sportfolio_default

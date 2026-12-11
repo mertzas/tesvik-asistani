@@ -103,3 +103,6 @@ dmypy.json
 
 # ozet_cikar.py ham sayfa dökümleri (kaynak sitelerin metni; yeniden üretilebilir)
 docs/olcum/2026-10-08-ozet/sayfalar/
+
+# Live deployment bundle (contains the catalogue DB); built by deploy/canli/paketle.py
+deploy/canli/paket/

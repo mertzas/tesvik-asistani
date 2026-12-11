@@ -1,5 +1,5 @@
 PERSONA: {"sektor": "tarim", "bolge": "Aydın", "calisan_sayisi": 2, "yillik_ciro": 1200000.0, "arazi_buyuklugu_dekar": 60, "urun_turu": "incir", "tarim_kategori": "meyve", "sirket_turu": "sahis", "hedefler": ["organik_tarim"], "sertifikalar": ["hicbiri"]}
-BUGÜN: 2026-10-13
+BUGÜN: 2026-10-27
 SORU: Organik tarım desteğinden yararlanabilir miyim, dekar başına ne veriliyor?
 ============================================================
 KAYIT 77

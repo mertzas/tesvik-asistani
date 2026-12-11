@@ -1,9 +1,10 @@
-"""Yapay zekâ veri güvenliği testleri (2026-10-11; üçüncü taraf servisler kaldırıldı).
+"""Yapay zekâ veri güvenliği testleri (2026-10-11; Gemini/OpenAI kaldırıldı, Anthropic yalnız taslak: 2026-10-27).
 
-Varsayılan sağlayıcı yerel danışmandır: dil modeli yok, hiçbir veri dışarı çıkmaz. Üçüncü taraf servisler (Gemini,
-OpenAI uyumlu dış uç, Anthropic) yapılandırılsa bile reddedilir. Tek dil modeli seçeneği kendi sunucumuzdaki modeldir
-(LLM_SAGLAYICI=ozel_sunucu) ve yalnız iç ağ adresine bağlanır; kuruluş bazında varsayılan kapalıdır, kullanıcı
-açıkça açar ve kapatır; tercih sağlayıcıdan ve sunucu adresinden bağımsız saklanır.
+Varsayılan sağlayıcı yerel danışmandır: dil modeli yok, hiçbir veri dışarı çıkmaz. Gemini ve OpenAI uyumlu dış uç
+yapılandırılsa bile reddedilir. Danışman için tek dil modeli seçeneği kendi sunucumuzdaki modeldir
+(LLM_SAGLAYICI=ozel_sunucu) ve yalnız iç ağ adresine bağlanır; Anthropic yalnız başvuru taslağı kapsamındadır
+(tests/test_anthropic_taslak.py). Kuruluş bazında varsayılan kapalıdır, kullanıcı açıkça açar ve kapatır; tercih
+sağlayıcıya özel saklanır.
 """
 import uuid
 
@@ -97,7 +98,6 @@ def test_yapay_zeka_durumu_ucu(client):
 @pytest.mark.parametrize("ortam", [
     {"LLM_SAGLAYICI": "gemini", "LLM_API_KEY": "k"},
     {"LLM_SAGLAYICI": "openai_uyumlu", "LLM_BASE_URL": "https://api.openai.com/v1", "LLM_MODEL": "gpt", "LLM_API_KEY": "k"},
-    {"LLM_SAGLAYICI": "anthropic", "LLM_API_KEY": "k"},
     {"LLM_SAGLAYICI": "ozel_sunucu", "LLM_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/",
      "LLM_MODEL": "gemini-2.5-flash"},
     {"LLM_SAGLAYICI": "ozel_sunucu", "LLM_BASE_URL": "http://8.8.8.8/v1", "LLM_MODEL": "m"},

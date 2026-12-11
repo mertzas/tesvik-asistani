@@ -1,14 +1,26 @@
-"""Dil modeli sağlayıcı katmanı (2026-10-11; üçüncü taraf servisler 2026-10-11'de kaldırıldı).
+"""Dil modeli sağlayıcı katmanı (2026-10-11; Anthropic yalnız taslak için 2026-10-27'de eklendi).
 
-Danışman yanıtı, yapay zekâ taslağı ve NACE çıkarımı için tek giriş noktası. Veri güvenliği kuralı: kullanıcı ya da
-işletme verisi HİÇBİR üçüncü taraf yapay zekâ servisine gitmez (Anthropic, Google Gemini/AI Studio, OpenAI dahil;
-Mert, 2026-10-11: "son uçta bile anthropic api kullanma", "google open ai studio da kullanma, ikas veri güvenliğine
-önem veriyor"). Tek istisna app/soru_anlama.py: kuruluş açarsa yalnız MASKELENMİŞ soru metni Groq'a sınıflandırma için
-gider (Mert onayı 2026-10-12); profil ve işletme verisi gitmez, yanıtı yine yerel danışman yazar.
+Danışman yanıtı, yapay zekâ taslağı ve NACE çıkarımı için tek giriş noktası. Veri güvenliği kuralı: danışman yanıtı ve
+NACE çıkarımı için kullanıcı ya da işletme verisi HİÇBİR üçüncü taraf yapay zekâ servisine gitmez (Google Gemini/AI
+Studio ve OpenAI her amaçta reddedilir; Mert, 2026-10-11: "google open ai studio da kullanma, ikas veri güvenliğine
+önem veriyor"). İki sınırlı istisna: app/soru_anlama.py (kuruluş açarsa yalnız MASKELENMİŞ soru metni Groq'a
+sınıflandırma için gider; Mert onayı 2026-10-12) ve Anthropic ile BAŞVURU TASLAĞI (Mert, 2026-10-27: "belge
+hazırlanmasını şimdilik anthropic api'a bağla"): kuruluş Ayarlar'dan açarsa yalnız "Yapay zekâyla yaz" düğmesinde
+program bilgisi, işletme profili ve sihirbaz cevapları Anthropic'e gider; danışman yanıtı yerelde kalır.
+
+Her sağlayıcının KAPSAMI vardır (`Saglayici.kapsam`: danisman | taslak | nace); çağıran `etkin_mi(s, amac)` ile
+amacını söyler, kapsam dışı amaçta model yok sayılır. Böylece Anthropic yapılandırılsa bile danışman ve NACE yolu
+ona hiç dokunmaz.
 
     LLM_SAGLAYICI=yerel         (varsayılan) dil modeli yok; yanıtı app/yerel_danisman.py kayıtlardan kuralla üretir
     LLM_SAGLAYICI=ozel_sunucu   kendi altyapımızda çalışan açık ağırlıklı model (Ollama, vLLM, llama.cpp sunucusu;
                                 Chat Completions protokolü). LLM_BASE_URL ve LLM_MODEL zorunlu, LLM_API_KEY isteğe bağlı.
+                                Kapsam: danisman, taslak, nace.
+    LLM_SAGLAYICI=anthropic     Anthropic Claude API (resmî `anthropic` SDK'sı, api.anthropic.com, ABD). Kapsam
+                                YALNIZ taslak. Anahtar LLM_API_KEY ya da ANTHROPIC_API_KEY; model LLM_MODEL
+                                (varsayılan claude-opus-5-5). Yurt dışı aktarım: kuruluş bazında açık rıza
+                                (KULLANIM kaydı "kabul:anthropic"), KVKK metni bölüm 4. Güvenlik reddinde (stop_reason
+                                refusal) sunucu tarafı yedek model (fallbacks="default"); yine reddedilirse LLMHatasi.
 
 `ozel_sunucu` yalnız iç ağ adresine bağlanır: LLM_BASE_URL'nin sunucusu loopback/özel IP (10/8, 172.16/12,
 192.168/16, 127/8, ::1, fc00::/7) ya da tek etiketli servis adı (Docker ağında `ollama`) olmalıdır; alan adı
@@ -54,9 +66,17 @@ KULLANIM_KAYDI = "kabul:ozel_sunucu"   # kuruluş kendi sunucumuzdaki modeli aç
 # İç ağ: açık izin listesi (is_private 6to4/Teredo/NAT64/belgeleme aralıklarını da "özel" sayıyor).
 IC_AGLAR = tuple(ipaddress.ip_network(a) for a in (
     "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128", "fc00::/7"))
-REDDEDILEN_SAGLAYICILAR = ("gemini", "openai_uyumlu", "openai", "anthropic", "claude", "google")
+REDDEDILEN_SAGLAYICILAR = ("gemini", "openai_uyumlu", "openai", "google")
 OZEL_SUNUCU_AD = "Teşvik Asistanı dil modeli (kendi sunucumuz)"
 OZEL_SUNUCU_KURUM = "Teşvik Asistanı (kendi sunucumuz; üçüncü tarafa aktarım yok)"
+ANTHROPIC_AD = "Claude (Anthropic)"
+ANTHROPIC_KURUM = "Anthropic, PBC"
+ANTHROPIC_VARSAYILAN_MODEL = "claude-opus-5-5"
+ANTHROPIC_EFFORT = "medium"            # taslak yazımı; Opus 5.5'te varsayılan da medium, açıkça yazıldı
+ANTHROPIC_ZAMAN_ASIMI_SN = 180.0       # akışlı istek; 12 bin token'lık taslak + düşünme
+YEDEK_MODEL_BETA = "server-side-fallback-2026-07-01"   # güvenlik reddinde Anthropic'in önerdiği modele sunucu tarafı geçiş
+# Sağlayıcı kapsamı: hangi amaçta çağrılabilir. Anthropic yalnız taslak (danışman ve NACE yerelde kalır).
+KAPSAMLAR = {"ozel_sunucu": frozenset({"danisman", "taslak", "nace"}), "anthropic": frozenset({"taslak"})}
 
 
 class LLMHatasi(Exception):
@@ -73,16 +93,22 @@ class Saglayici:
     model: str
     base_url: str
     api_key: str
+    kapsam: frozenset = frozenset()   # danisman | taslak | nace
 
     @property
     def dis_mi(self) -> bool:
         """Kural tabanlı danışman dışında bir dil modeli mi (iç ağda da olsa ayrı bir servis)."""
         return self.kod != "yerel"
 
+    @property
+    def ucuncu_taraf(self) -> bool:
+        return self.kod == "anthropic"
+
     def sozluk(self) -> dict:
         return {"saglayici": self.kod, "ad": self.ad, "kurum": self.kurum, "ulke": self.ulke,
                 "yurtdisi": self.yurtdisi, "model": self.model if self.dis_mi else None,
-                "riza_gerekli": False, "ucuncu_taraf": False, "varsayilan_kapali": True, "etkin": etkin_mi(self)}
+                "riza_gerekli": self.yurtdisi, "ucuncu_taraf": self.ucuncu_taraf, "varsayilan_kapali": True,
+                "etkin": etkin_mi(self), "kapsam": sorted(self.kapsam)}
 
 
 YEREL = Saglayici("yerel", "Teşvik Asistanı yerel danışmanı", "Teşvik Asistanı (kendi sunucumuz)", "Türkiye",
@@ -100,7 +126,12 @@ def saglayici(ortam: Callable[[str, str], str] = _ortam) -> Saglayici:
     if kod == "ozel_sunucu":
         return Saglayici("ozel_sunucu", ortam("LLM_AD", OZEL_SUNUCU_AD), OZEL_SUNUCU_KURUM,
                          ortam("LLM_ULKE", "Türkiye"), False,
-                         ortam("LLM_MODEL", ""), ortam("LLM_BASE_URL", ""), ortam("LLM_API_KEY", ""))
+                         ortam("LLM_MODEL", ""), ortam("LLM_BASE_URL", ""), ortam("LLM_API_KEY", ""),
+                         KAPSAMLAR["ozel_sunucu"])
+    if kod == "anthropic":
+        return Saglayici("anthropic", ortam("LLM_AD", ANTHROPIC_AD), ANTHROPIC_KURUM, "ABD", True,
+                         ortam("LLM_MODEL", ANTHROPIC_VARSAYILAN_MODEL), "",
+                         ortam("LLM_API_KEY") or ortam("ANTHROPIC_API_KEY"), KAPSAMLAR["anthropic"])
     if kod in REDDEDILEN_SAGLAYICILAR:
         logger.error("LLM_SAGLAYICI=%r üçüncü taraf bir servis; veri güvenliği kuralı gereği kullanılmaz, yerel "
                      "danışman etkin (kendi sunucunuzdaki model için LLM_SAGLAYICI=ozel_sunucu)", kod)
@@ -158,10 +189,15 @@ def cozumlenen_adresler_ic_agda_mi(url: str, cozucu: Callable = socket.getaddrin
 _UYARILAN: set[str] = set()
 
 
-def etkin_mi(s: Saglayici | None = None) -> bool:
-    """Kendi sunucumuzdaki model çağrılabilir durumda mı (yapılandırma tam ve adres iç ağda)."""
+def etkin_mi(s: Saglayici | None = None, amac: str | None = None) -> bool:
+    """Model çağrılabilir durumda mı: yapılandırma tam, `amac` (danisman | taslak | nace) sağlayıcının kapsamında ve
+    kendi sunucumuzdaki modelde adres iç ağda. amac=None yalnız yapılandırmayı sorar (rıza ucu, durum ucu)."""
     s = s or saglayici()
-    if s.kod != "ozel_sunucu" or not s.model or not s.base_url:
+    if not s.dis_mi or not s.model or (amac is not None and amac not in s.kapsam):
+        return False
+    if s.kod == "anthropic":
+        return bool(s.api_key)
+    if not s.base_url:
         return False
     if not ic_ag_adresi_mi(s.base_url):
         if s.base_url not in _UYARILAN:      # her istekte değil, bir kez
@@ -172,11 +208,17 @@ def etkin_mi(s: Saglayici | None = None) -> bool:
     return True
 
 
+def kullanim_kaydi(s: Saglayici) -> str:
+    """Kuruluşun bu sağlayıcıyı açtığını gösteren kayıt ("kabul:<kod>"). Sağlayıcı değişirse eski kayıt açmaz: kendi
+    sunucumuz için verilen kabul Anthropic'e (yurt dışı) geçmez, tersi de."""
+    return f"kabul:{s.kod}"
+
+
 def riza_gecerli_mi(org: Any, s: Saglayici | None = None) -> bool:
-    """Kuruluş kendi sunucumuzdaki modeli açtı mı. Yalnız açık kullanım kaydı geçerlidir; eski üçüncü taraf rıza
-    kayıtları ("gemini:…", "anthropic:…") ve vazgeçme kayıtları ("ret:…") modeli açmaz."""
+    """Kuruluş bu sağlayıcıyı açtı mı. Yalnız bu sağlayıcının açık kullanım kaydı geçerlidir; başka sağlayıcının
+    kaydı, eski biçimli kayıtlar ("gemini:…", "anthropic:…") ve vazgeçme kayıtları ("ret:…") modeli açmaz."""
     s = s or saglayici()
-    return s.dis_mi and getattr(org, "ai_riza_saglayici", None) == KULLANIM_KAYDI
+    return s.dis_mi and getattr(org, "ai_riza_saglayici", None) == kullanim_kaydi(s)
 
 
 # ------------------------------------------------------------------ HTTP istemcisi (SDK yok)
@@ -256,6 +298,8 @@ def istemci(s: Saglayici | None = None, eszamansiz: bool = False, cozucu: Callab
     """`.chat.completions.create(**istek)` arayüzlü istemci (eşzamansızda create bir coroutine döndürür).
     `tasima`: testlerde httpx.MockTransport (ağ yok)."""
     s = s or saglayici()
+    if s.kod == "anthropic":
+        raise LLMHatasi("Chat Completions istemcisi yalnız kendi sunucumuzdaki model içindir; Anthropic yolu tamamla()")
     return SimpleNamespace(chat=SimpleNamespace(completions=_Tamamlama(s, eszamansiz, cozucu, tasima)))
 
 
@@ -272,7 +316,9 @@ def tamamla(sistem: str, kullanici: str, max_tokens: int = 8000, s: Saglayici | 
     """Tek seferlik yanıt. (metin, kullanım) döner; hata, boş yanıt ya da uzunluk sınırında kesilme LLMHatasi."""
     s = s or saglayici()
     if not etkin_mi(s) and istemci is None:
-        raise LLMHatasi("kendi sunucumuzda dil modeli yapılandırılmamış")
+        raise LLMHatasi("dil modeli yapılandırılmamış")
+    if s.kod == "anthropic":
+        return _anthropic_tamamla(sistem, kullanici, max_tokens, s, istemci)
     try:
         yanit = (istemci or _istemci(s)).chat.completions.create(
             model=s.model, messages=_mesajlar(sistem, kullanici), max_tokens=max_tokens)
@@ -301,7 +347,71 @@ def tamamla(sistem: str, kullanici: str, max_tokens: int = 8000, s: Saglayici | 
     return metin, bilgi
 
 
+# ------------------------------------------------------------------ Anthropic (yalnız taslak)
+def _anthropic_istemci(s: Saglayici):
+    import anthropic
+    return anthropic.Anthropic(api_key=s.api_key, timeout=max(zaman_asimi(), ANTHROPIC_ZAMAN_ASIMI_SN), max_retries=1)
+
+
+def _anthropic_tamamla(sistem: str, kullanici: str, max_tokens: int, s: Saglayici, istemci: Any = None
+                       ) -> tuple[str, dict]:
+    """Claude Messages API, akışlı (uzun taslakta HTTP zaman aşımına takılmaz), uyarlanabilir düşünme (Opus 5.5'te
+    kapatılamaz; derinlik `effort`), güvenlik reddinde sunucu tarafı yedek model. İstek gövdesi ve hata gövdesi
+    günlüğe yazılmaz. Testler `istemci` ile sahte `.beta.messages.stream` verir."""
+    try:
+        with (istemci or _anthropic_istemci(s)).beta.messages.stream(
+                model=s.model, max_tokens=max_tokens, system=sistem,
+                messages=[{"role": "user", "content": kullanici}],
+                output_config={"effort": ANTHROPIC_EFFORT},
+                betas=[YEDEK_MODEL_BETA], fallbacks="default") as akis:
+            yanit = akis.get_final_message()
+    except LLMHatasi:
+        raise
+    except Exception as e:   # bağlantı, kimlik, kota, zaman aşımı: hepsinde çağıran şablona düşer
+        logger.warning("%s çağrısı başarısız: %s", s.ad, type(e).__name__)
+        raise LLMHatasi(f"{type(e).__name__}") from e
+    durma = getattr(yanit, "stop_reason", None)
+    metin = "".join(getattr(b, "text", "") for b in (getattr(yanit, "content", None) or [])
+                    if getattr(b, "type", "") == "text").strip()
+    kul = getattr(yanit, "usage", None)
+    bilgi = {"giris": getattr(kul, "input_tokens", None), "cikis": getattr(kul, "output_tokens", None),
+             "durma": durma, "model": getattr(yanit, "model", None) or s.model}
+    if durma == "refusal":   # sınıflandırıcı reddi: yedek model de reddetti ya da kategori yedeksiz
+        raise LLMHatasi("model isteği güvenlik sınıflandırıcısı nedeniyle yanıtlamadı")
+    if durma == "max_tokens":
+        raise LLMHatasi("yanıt uzunluk sınırında kesildi")
+    if not metin:
+        raise LLMHatasi("boş yanıt")
+    return metin, bilgi
+
+
 # ------------------------------------------------------------------ self-test
+class _SahteAnthropic:
+    """`.beta.messages.stream(**k)` bağlam yöneticisi + get_final_message(); ağ yok."""
+
+    def __init__(self, metin: str = "taslak", durma: str = "end_turn"):
+        self.metin, self.durma, self.cagrilar = metin, durma, []
+        sahte = self
+
+        class _Akis:
+            def __enter__(self_):
+                return self_
+
+            def __exit__(self_, *a):
+                return False
+
+            def get_final_message(self_):
+                return SimpleNamespace(stop_reason=sahte.durma, model="claude-test",
+                                       content=[SimpleNamespace(type="thinking", thinking=""),
+                                                SimpleNamespace(type="text", text=sahte.metin)],
+                                       usage=SimpleNamespace(input_tokens=1500, output_tokens=400))
+
+        def stream(**k):
+            sahte.cagrilar.append(k)
+            return _Akis()
+        self.beta = SimpleNamespace(messages=SimpleNamespace(stream=stream))
+
+
 class _SahteIstemci:
     """chat.completions.create arayüzü; ağ yok."""
 
@@ -327,10 +437,23 @@ def _self_test() -> int:
     yerel = saglayici(ortam({}))
     oz = saglayici(ortam({"LLM_SAGLAYICI": "ozel_sunucu", "LLM_BASE_URL": "http://ollama:11434/v1",
                           "LLM_MODEL": "qwen"}))
+    an = saglayici(ortam({"LLM_SAGLAYICI": "anthropic", "ANTHROPIC_API_KEY": "sk-test"}))
     k = [("varsayılan yerel ve dış değil", yerel.kod == "yerel" and not yerel.dis_mi and not etkin_mi(yerel)),
          ("gemini reddedilir", saglayici(ortam({"LLM_SAGLAYICI": "gemini", "LLM_API_KEY": "k"})).kod == "yerel"),
          ("openai_uyumlu reddedilir", saglayici(ortam({"LLM_SAGLAYICI": "openai_uyumlu"})).kod == "yerel"),
-         ("anthropic reddedilir", saglayici(ortam({"LLM_SAGLAYICI": "anthropic"})).kod == "yerel"),
+         ("anthropic: üçüncü taraf, yurt dışı, rıza gerekli, varsayılan model, ANTHROPIC_API_KEY ile",
+          an.kod == "anthropic" and an.ucuncu_taraf and an.yurtdisi and an.sozluk()["riza_gerekli"]
+          and an.model == ANTHROPIC_VARSAYILAN_MODEL and an.api_key == "sk-test" and an.ulke == "ABD"),
+         ("anthropic kapsamı yalnız taslak", etkin_mi(an, "taslak") and not etkin_mi(an, "danisman")
+          and not etkin_mi(an, "nace") and etkin_mi(an) and an.sozluk()["kapsam"] == ["taslak"]),
+         ("anahtarsız anthropic etkin değil",
+          not etkin_mi(saglayici(ortam({"LLM_SAGLAYICI": "anthropic"})))),
+         ("özel sunucu üç kapsamda", all(etkin_mi(oz, a) for a in ("danisman", "taslak", "nace"))
+          and not etkin_mi(oz, "baska")),
+         ("rıza kaydı sağlayıcıya özel", riza_gecerli_mi(SimpleNamespace(ai_riza_saglayici="kabul:anthropic"), an)
+          and not riza_gecerli_mi(SimpleNamespace(ai_riza_saglayici=KULLANIM_KAYDI), an)
+          and not riza_gecerli_mi(SimpleNamespace(ai_riza_saglayici="kabul:anthropic"), oz)
+          and kullanim_kaydi(oz) == KULLANIM_KAYDI),
          ("özel sunucu etkin, yurt içi, rıza gerekmez", etkin_mi(oz) and not oz.yurtdisi
           and not oz.sozluk()["riza_gerekli"] and not oz.sozluk()["ucuncu_taraf"]),
          ("özel IP ve loopback kabul", all(ic_ag_adresi_mi(u) for u in (
@@ -401,6 +524,27 @@ def _self_test() -> int:
         k.append(("yerelde model çağrısı yok", False))
     except LLMHatasi:
         k.append(("yerelde model çağrısı yok", True))
+    sa = _SahteAnthropic("## 1. İşletme tanıtımı\nmetin")
+    metin, bilgi = tamamla("sistem", "kullanıcı", max_tokens=12000, s=an, istemci=sa)
+    istek = sa.cagrilar[0]
+    k.append(("anthropic: akışlı istek, sistem ayrı, yedek model, effort, yalnız metin blokları",
+              metin.startswith("## 1.") and bilgi == {"giris": 1500, "cikis": 400, "durma": "end_turn",
+                                                       "model": "claude-test"}
+              and istek["system"] == "sistem" and istek["messages"] == [{"role": "user", "content": "kullanıcı"}]
+              and istek["fallbacks"] == "default" and YEDEK_MODEL_BETA in istek["betas"]
+              and istek["output_config"] == {"effort": ANTHROPIC_EFFORT} and istek["max_tokens"] == 12000
+              and "thinking" not in istek))
+    for ad, durma in (("anthropic: güvenlik reddi LLMHatasi", "refusal"), ("anthropic: kesik yanıt LLMHatasi", "max_tokens")):
+        try:
+            tamamla("s", "k", s=an, istemci=_SahteAnthropic("x", durma=durma))
+            k.append((ad, False))
+        except LLMHatasi:
+            k.append((ad, True))
+    try:
+        istemci(an)
+        k.append(("anthropic için Chat Completions istemcisi verilmez", False))
+    except LLMHatasi:
+        k.append(("anthropic için Chat Completions istemcisi verilmez", True))
     for ad, ok in k:
         print(f"  {'OK ' if ok else 'HATA'} {ad}")
     g = sum(ok for _, ok in k)

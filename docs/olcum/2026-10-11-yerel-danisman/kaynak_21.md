@@ -1,5 +1,5 @@
 PERSONA: {"sektor": "genel", "bolge": "İzmir", "calisan_sayisi": 6, "yillik_ciro": 8000000.0, "nace_kodu": "46.90", "sirket_turu": "limited", "hedefler": ["finansman"], "kurucu_yasi": 52}
-BUGÜN: 2026-10-13
+BUGÜN: 2026-10-27
 SORU: Halkbank İlk Adım Kredisi'ne başvurabilir miyim?
 ============================================================
 KAYIT 122

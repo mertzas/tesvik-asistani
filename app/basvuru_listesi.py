@@ -288,7 +288,7 @@ def taslak_olustur(tesvik_id: int, girdi: TaslakGirdisi | None = None,
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="Başvuru taslağı PRO ve üzeri planlarda kullanılabilir.")
     saglayici = llm_saglayici.saglayici()
-    if not llm_saglayici.etkin_mi(saglayici):
+    if not llm_saglayici.etkin_mi(saglayici, "taslak"):
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                             detail="Yapay zekâ servisi bu sunucuda yapılandırılmamış; şablon taslağını kullanın.")
     if not llm_saglayici.riza_gecerli_mi(current_org, saglayici):
@@ -314,8 +314,11 @@ def taslak_olustur(tesvik_id: int, girdi: TaslakGirdisi | None = None,
     ikas = db.query(IkasBaglanti).filter(IkasBaglanti.org_id == current_org.id,
                                          IkasBaglanti.baglanti_durumu == "bagli").first()
     profil.update(baglam_alanlari(ikas.son_ozet if ikas else None))
+    # Sihirbaz cevapları (bu istekte verilen, yoksa kayıtlı) modele bağlam olarak gider: rakamlar kullanıcının kendi
+    # beyanıdır, dayanak denetiminden geçer; model profilde olmayanı uydurmak yerine bunları kullanır.
+    cevaplar = (girdi.cevaplar if girdi and girdi.cevaplar else None) or (kayit.taslak_cevaplar if kayit else None)
     try:
-        metin, _kullanim = basvuru_taslagi.uret(t, profil, _yanit(t, kayit)["maddeler"])
+        metin, _kullanim = basvuru_taslagi.uret(t, profil, _yanit(t, kayit)["maddeler"], cevaplar=cevaplar)
     except basvuru_taslagi.TaslakHatasi as e:
         hiz_sayaci.iade(f"taslak:{current_org.id}")   # üretilemeyen taslak günlük hakkı düşürmez
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))

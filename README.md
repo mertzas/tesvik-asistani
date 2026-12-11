@@ -69,8 +69,8 @@ Sunucuyu başlatın:
 uvicorn app.main:app --reload --env-file .env --port 8000
 ```
 
-`--env-file .env` şart: `SORU_ANLAMA`, `GROQ_API_KEY`, `SENTRY_DSN` gibi ayarlar ortam değişkeninden okunur;
-bu bayrak olmadan `.env`'deki değerler onlara ulaşmaz (Docker'da compose geçirir).
+Uygulama açılışta proje kökündeki `.env` dosyasını kendisi yükler (`app/models.py`, var olan ortam değişkenlerini
+ezmez); `--env-file` isteğe bağlıdır. Docker'da değerleri compose geçirir.
 
 - Uygulama: http://localhost:8000
 - Panel: http://localhost:8000/dashboard
@@ -338,6 +338,16 @@ Metin yazılırken iki uyum açığı ortaya çıktı; **ikisi de kapatıldı**:
   sınırda gün sonuna kadar denenmez. Profil ve İKAS verisi gönderilmez.
   Ayrıntı ve ölçüm: [app/soru_anlama.py](app/soru_anlama.py),
   [docs/olcum/2026-10-12-soru-anlama/](docs/olcum/2026-10-12-soru-anlama/).
+- **Yapay zekâyla başvuru taslağı (Anthropic), varsayılan KAPALI (2026-10-27).**
+  Sunucuda `LLM_SAGLAYICI=anthropic` ve `ANTHROPIC_API_KEY` tanımlıysa kuruluş
+  Ayarlar'dan açabilir. Kapsam yalnız taslaktır: Başvurularım'daki "Yapay
+  zekâyla yaz" düğmesinde program bilgisi, işletme profili ve sihirbaz
+  cevapları Anthropic'e (ABD) gider; danışman soruları ve NACE çıkarımı
+  Anthropic'e hiç gitmez (`app/llm_saglayici.KAPSAMLAR`). Resmî form şablonu
+  olan programda (1501/1507, KOSGEB Kapasite Geliştirme) taslak formun kendi
+  bölümlerine göre yazılır; bütçe toplamı ve destek tutarı kodda hesaplanır,
+  model hesap yapmaz; taslak `app/dayanak.py` denetiminden geçmezse gösterilmez.
+  Canlı deneme: [docs/olcum/2026-10-27-anthropic-taslak/](docs/olcum/2026-10-27-anthropic-taslak/).
 
 ---
 

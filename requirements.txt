@@ -22,7 +22,8 @@ email-validator>=2.1
 python-dotenv>=1.0
 alembic>=1.13
 apscheduler>=3.10
-httpx>=0.27  # kendi sunucumuzdaki model istemcisi (app/llm_saglayici); üçüncü taraf yapay zekâ SDK'sı yok
+httpx>=0.27  # kendi sunucumuzdaki model istemcisi (app/llm_saglayici)
+anthropic>=2.3,<3  # YALNIZ başvuru taslağı (LLM_SAGLAYICI=anthropic, kuruluş rızasıyla); danışman yerelde kalır
 
 # Yalnizca PostgreSQL'e baglanacaksaniz gerekli (yerel gelistirmede SQLite
 # kullanildigi icin varsayilan olarak kurulmaz - Windows'ta derleme icin

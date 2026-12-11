@@ -577,8 +577,10 @@ def _hedef_eslesmeleri(t, hedefler: set[str], alt_kategori: str | None) -> list[
 
 
 def esles(profil: FinancialProfile, db: Session, limit: int = 20,
-          ilgi_cezalari: bool = True) -> list[TesvikEslesmeSonucu]:
-    """ilgi_cezalari=False: ihracat/yaş/hedef kitle sıralama cezaları uygulanmaz (uygunluğun karşı-olgusu, ör.
+          ilgi_cezalari: bool = True, kapali_dahil: bool = False) -> list[TesvikEslesmeSonucu]:
+    """kapali_dahil=True: kapalı (aktif_mi=False) programlar da, açık olanların ARKASINDA döner (kullanıcı ileride
+    başvurabileceği programları görmek ister; varsayılan kapalıdır, bkz. aşağıdaki gerekçe).
+    ilgi_cezalari=False: ihracat/yaş/hedef kitle sıralama cezaları uygulanmaz (uygunluğun karşı-olgusu, ör.
     app/hazirlik "şirkete geçerseniz açılan programlar": ilgi değil uygunluk sayılır)."""
     profil_sektorler = {(profil.sektor or "").lower()}
     profil_hedefler = {h.lower() for h in (profil.hedefler or [])}
@@ -597,7 +599,7 @@ def esles(profil: FinancialProfile, db: Session, limit: int = 20,
         # 20 onerinin 5'i kapali programdi - 2021 Nefes Kredisi, 6 Subat
         # paketleri gibi.) Kapali programlar RAG/arama tarafinda hala
         # bilgi amacli gorunur, orada "artik aktif degil" diye isaretleniyor.
-        if t.aktif_mi is False:
+        if t.aktif_mi is False and not kapali_dahil:
             continue
 
         kriterler = t.uygunluk_kriterleri or {}
@@ -952,8 +954,14 @@ def esles(profil: FinancialProfile, db: Session, limit: int = 20,
     sonuclar.sort(key=lambda s: (-s.siralama, -s.ince_skor, 0 if s.tesvik.aktif_mi is True else 1,
                                  (s.tesvik.baslik or "").lower()))
     sonuclar = _kurum_ile_cesitlendir(sonuclar)
+    if kapali_dahil:   # kararlı bölme: açık/belirsiz önce, kapalılar sonda (kendi içinde skor sırası korunur)
+        sonuclar = [s for s in sonuclar if s.tesvik.aktif_mi is not False] +                    [s for s in sonuclar if s.tesvik.aktif_mi is False]
     # Skoru 0'a düşen kayıt öneri değildir (persona denemesi 2026-10-08: "0,00" ile listelenen 9903 kayıtları).
-    return [s for s in sonuclar if s.skor > 0][:limit]
+    sonuclar = [s for s in sonuclar if s.skor > 0]
+    if kapali_dahil:   # sınır açıklar için geçerli; kapalılar onun dışında (açıkları sınırın dışına itmesin)
+        acik = [s for s in sonuclar if s.tesvik.aktif_mi is not False]
+        return acik[:limit] + [s for s in sonuclar if s.tesvik.aktif_mi is False][:limit]
+    return sonuclar[:limit]
 
 
 def _tutar_olcek_faktoru(kriter: str, profil: FinancialProfile) -> float | None:

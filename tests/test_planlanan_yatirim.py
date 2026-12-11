@@ -49,3 +49,39 @@ def test_profil_ucu_alani_kaydeder(client):
     assert client.put("/api/profil", json=govde, headers=h).status_code == 200
     assert client.get("/api/profil", headers=h).json()["planlanan_yatirim_tl"] == 8_500_000
     assert client.put("/api/profil", json=govde | {"planlanan_yatirim_tl": -5}, headers=h).status_code == 422
+
+
+def test_kapali_programlar_istenince_sonda_gelir(db_session):
+    """Varsayılan liste kapalı programı göstermez; kapali_dahil=True ile açıkların ARKASINDA gelir."""
+    db_session.add_all([
+        Tesvik(id=881, kurum="KOSGEB", baslik="Açık Program", ozet="o", detay="d", aktif_mi=True,
+               uygunluk_kriterleri={"sektorler": ["genel", "hizmet"]}),
+        Tesvik(id=882, kurum="KOSGEB", baslik="Kapanmış Program", ozet="o", detay="d", aktif_mi=False,
+               uygunluk_kriterleri={"sektorler": ["genel", "hizmet"]})])
+    db_session.commit()
+    p = _profil(None)
+    varsayilan = [s.tesvik.id for s in esles(p, db_session, limit=50)]
+    dahil = [s.tesvik.id for s in esles(p, db_session, limit=50, kapali_dahil=True)]
+    assert 882 not in varsayilan and 881 in varsayilan
+    assert 882 in dahil and dahil.index(881) < dahil.index(882)
+
+
+def test_eslesme_ucu_kapali_dahil_parametresi(client):
+    r = client.post("/api/auth/signup", json={"email": f"k{uuid.uuid4().hex[:8]}@example.com", "password": "Parola123",
+                                              "full_name": "A", "company_name": "B"})
+    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    client.put("/api/profil", json={"sektor": "hizmet", "bolge": "Antalya", "calisan_sayisi": 14,
+                                    "yillik_ciro": 30e6}, headers=h)
+    assert client.get("/api/eslesme?kapali_dahil=true", headers=h).status_code in (200, 403)
+
+
+def test_kapali_programlar_limitin_disinda_eklenir(db_session):
+    """limit açıklar içindir: çok sayıda açık program kapalıları listeden düşürmemeli."""
+    for i in range(5):
+        db_session.add(Tesvik(id=890 + i, kurum="KOSGEB", baslik=f"Açık {i}", ozet="o", detay="d", aktif_mi=True,
+                              uygunluk_kriterleri={"sektorler": ["genel", "hizmet"]}))
+    db_session.add(Tesvik(id=899, kurum="KOSGEB", baslik="Kapalı", ozet="o", detay="d", aktif_mi=False,
+                          uygunluk_kriterleri={"sektorler": ["genel", "hizmet"]}))
+    db_session.commit()
+    sonuc = [s.tesvik.id for s in esles(_profil(None), db_session, limit=2, kapali_dahil=True)]
+    assert sonuc[-1] == 899 and len([i for i in sonuc if i != 899]) == 2

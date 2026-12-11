@@ -746,3 +746,13 @@ Tasarım panosu: https://claude.ai/artifact/J9toTBYh67WJfz4rK7sXB7 (4 pano; kayn
   375 px'te yatay taşma yok. Deneme hesabı silindi.
 - Açık: commit/push ve canlıya alma istenmedi. Canlıya alınırken statik dosyalar + `app/onizleme.py` birlikte gitmeli
   (yeni giriş sayfası aralık alanlarını gönderir; eski sunucu yok sayar, bozulmaz).
+
+2026-12-12 (00:35 TSİ): yeni arayüz COMMIT + PUSH (`478cd95`, `3499d83`, `f5cecd3`) ve **CANLI**. Dağıtım: `paketle.py` →
+`/root/tesvik_canli.tar.gz` → sunucuda `/root/tesvik_guncelle.sh` (ön kontrol, `yedek.sh` ile DB yedeği
+`yedek/tesvikler_20261211_213325.db.gz`, `kod` → `kod.onceki` (eskisi `kod.onceki.eski`), imaj `tesvik-web:onceki`,
+`tesvik_derle.sh` bellek korumalı derleme, `up -d web`). Tesvik ~15 sn 502 verdi; Rekortiv 200 kaldı. Doğrulama: /health ok,
+`/static/css/tema.css` 200, `/api/onizleme` aralık alanlarıyla 200 (negatif çalışan 422), alembic head değişmedi.
+Geri alma: `docker tag tesvik-web:onceki tesvik-web:canli && docker compose -f docker-compose.rekortiv.yml up -d web`.
+`deploy/canli/paket/` artık .gitignore'da (paket DB içerir; depo açık).
+CI: `3499d83` kırmızıydı — (1) sentry-sdk 3.x `send_default_pii` seçeneğini reddediyor → requirements.txt `<3` (f5cecd3);
+(2) ikas-app `npm audit`: next 16.4.0 kritik uyarılar → AÇIK (ayrı iş; ikas-app canlıda değil).
